@@ -1,15 +1,19 @@
 from __future__ import annotations
 
 import asyncio
+from pathlib import Path
 from typing import Any
 
 import httpx
 import redis.asyncio as aioredis
-from sqlalchemy.ext.asyncio import AsyncEngine
+from sqlalchemy import select
+from sqlalchemy.ext.asyncio import AsyncEngine, AsyncSession, async_sessionmaker
 
 from backend.app.config import Settings, settings
 from backend.app.db.checkpoints import CheckpointManager
 from backend.app.db.engine import ping_database
+from backend.app.db.models import PolicyIndexVersion
+from backend.app.integrations.travel_mcp_client import TravelMCPGateway
 
 
 async def _probe_mysql(engine: AsyncEngine | None) -> str:
@@ -57,18 +61,63 @@ async def _probe_qdrant(qdrant_url: str) -> str:
         return "unavailable"
 
 
+async def _probe_bm25(
+    session_factory: async_sessionmaker[AsyncSession] | None,
+) -> str:
+    if session_factory is None:
+        return "not_wired"
+    try:
+        async with session_factory() as session:
+            active = (
+                await session.execute(
+                    select(PolicyIndexVersion)
+                    .where(
+                        PolicyIndexVersion.is_active.is_(True),
+                        PolicyIndexVersion.status == "active",
+                    )
+                    .limit(1)
+                )
+            ).scalar_one_or_none()
+        if active is None:
+            return "not_published"
+        return "ok" if Path(active.bm25_snapshot_path).exists() else "unavailable"
+    except Exception:  # noqa: BLE001
+        return "unavailable"
+
+
+async def _probe_travel_mcp(gateway: TravelMCPGateway | None) -> str:
+    if gateway is None:
+        return "not_wired"
+    try:
+        ok, _ = await asyncio.wait_for(gateway.health_check(), timeout=4.0)
+        return "ok" if ok else "unavailable"
+    except Exception:  # noqa: BLE001
+        return "unavailable"
+
+
 async def collect_health_report(
     *,
     db_engine: AsyncEngine | None,
     checkpoint_manager: CheckpointManager | None,
+    session_factory: async_sessionmaker[AsyncSession] | None = None,
+    travel_mcp_gateway: TravelMCPGateway | None = None,
     app_settings: Settings = settings,
 ) -> dict[str, Any]:
     """Probe all runtime components without leaking credentials, hostnames, or URIs."""
-    mysql_status, cp_status, redis_status, qdrant_status = await asyncio.gather(
+    (
+        mysql_status,
+        cp_status,
+        redis_status,
+        qdrant_status,
+        bm25_status,
+        mcp_status,
+    ) = await asyncio.gather(
         _probe_mysql(db_engine),
         _probe_checkpoints(checkpoint_manager),
         _probe_redis(app_settings.redis_url),
         _probe_qdrant(app_settings.qdrant_url),
+        _probe_bm25(session_factory),
+        _probe_travel_mcp(travel_mcp_gateway),
     )
 
     components = {
@@ -76,14 +125,19 @@ async def collect_health_report(
         "checkpoints": cp_status,
         "redis": redis_status,
         "qdrant": qdrant_status,
-        "bm25": "not_wired",
-        "travel_mcp": "not_wired",
+        "bm25": bm25_status,
+        "travel_mcp": mcp_status,
         "tracing": "disabled" if not app_settings.langfuse_enabled else "not_wired",
     }
 
     if mysql_status != "ok" or cp_status != "ok":
         overall = "unhealthy"
-    elif redis_status != "ok" or qdrant_status != "ok":
+    elif (
+        redis_status != "ok"
+        or qdrant_status != "ok"
+        or bm25_status == "unavailable"
+        or mcp_status == "unavailable"
+    ):
         overall = "degraded"
     else:
         overall = "ok"

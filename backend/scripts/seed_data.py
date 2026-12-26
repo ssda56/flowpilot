@@ -186,7 +186,7 @@ async def seed_database(
     lock_stmt = lock_stmt.on_duplicate_key_update(user_id=lock_stmt.inserted.user_id)
     await session.execute(lock_stmt)
 
-    # 5. 2027 Work Calendar (bulk upsert)
+    # 5. 2027 Work Calendar (chunked upsert to avoid large WAN packets)
     cal_year = int(calendar_data["year"])
     cal_rows = [
         {
@@ -197,13 +197,16 @@ async def seed_database(
         }
         for d in calendar_data["days"]
     ]
-    cal_stmt = mysql_insert(WorkCalendar).values(cal_rows)
-    cal_stmt = cal_stmt.on_duplicate_key_update(
-        is_workday=cal_stmt.inserted.is_workday,
-        day_type=cal_stmt.inserted.day_type,
-        holiday_name=cal_stmt.inserted.holiday_name,
-    )
-    await session.execute(cal_stmt)
+    chunk_size = 20
+    for i in range(0, len(cal_rows), chunk_size):
+        chunk = cal_rows[i : i + chunk_size]
+        cal_stmt = mysql_insert(WorkCalendar).values(chunk)
+        cal_stmt = cal_stmt.on_duplicate_key_update(
+            is_workday=cal_stmt.inserted.is_workday,
+            day_type=cal_stmt.inserted.day_type,
+            holiday_name=cal_stmt.inserted.holiday_name,
+        )
+        await session.execute(cal_stmt)
 
     # 6. Initial 2027 Leave Balances (do not clobber used_days/pending_days on re-seed)
     balance_rows = [
@@ -264,8 +267,8 @@ async def seed_database(
             for cl in doc["clauses"]
         ]
         clause_count += len(clause_rows)
-        if clause_rows:
-            cl_stmt = mysql_insert(PolicyClause).values(clause_rows)
+        for row in clause_rows:
+            cl_stmt = mysql_insert(PolicyClause).values(row)
             cl_stmt = cl_stmt.on_duplicate_key_update(
                 heading=cl_stmt.inserted.heading,
                 content=cl_stmt.inserted.content,
@@ -292,8 +295,8 @@ async def seed_database(
         }
         for r in policies_data["rules"]
     ]
-    if rule_rows:
-        rule_stmt = mysql_insert(PolicyRule).values(rule_rows)
+    for row in rule_rows:
+        rule_stmt = mysql_insert(PolicyRule).values(row)
         rule_stmt = rule_stmt.on_duplicate_key_update(
             category=rule_stmt.inserted.category,
             document_id=rule_stmt.inserted.document_id,
