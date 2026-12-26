@@ -3,14 +3,13 @@ import {
   Alert,
   Button,
   Card,
-  Col,
   Descriptions,
   Drawer,
   Empty,
+  Grid,
+  List,
   Progress,
-  Row,
   Space,
-  Statistic,
   Table,
   Tabs,
   Tag,
@@ -34,20 +33,14 @@ import {
 import { PendingActionCard } from '../components/PendingActionCard';
 import type { LeaveBalance, OARequestItem, PendingActionItem, UserProfile } from '../types';
 
-const STATUS_TAG: Record<string, { label: string; color: string }> = {
-  pending_manager: { label: '待主管审批', color: 'processing' },
-  pending_hr: { label: '待 HR 审批', color: 'geekblue' },
-  approved: { label: '已通过', color: 'success' },
-  rejected: { label: '已驳回', color: 'error' },
-  withdrawn: { label: '已撤回', color: 'default' },
-  terminated: { label: '已终止', color: 'volcano' },
-};
-
+import { STATUS_TAG } from '../requestStatus';
 interface RequestsPageProps {
+  initialId?: string;
   user: UserProfile;
 }
 
-export function RequestsPage({ user }: RequestsPageProps) {
+export function RequestsPage({ user, initialId }: RequestsPageProps) {
+  const screen = Grid.useBreakpoint();
   const [balance, setBalance] = useState<LeaveBalance | null>(null);
   const [requests, setRequests] = useState<OARequestItem[]>([]);
   const [loading, setLoading] = useState(false);
@@ -76,7 +69,7 @@ export function RequestsPage({ user }: RequestsPageProps) {
     void loadData();
   }, [loadData]);
 
-  const openDetail = async (id: string) => {
+  const openDetail = useCallback(async (id: string) => {
     setWithdrawAction(null);
     try {
       const detail = await fetchRequestDetail(id);
@@ -85,7 +78,11 @@ export function RequestsPage({ user }: RequestsPageProps) {
     } catch (err) {
       message.error(err instanceof ApiError ? err.detail : String(err));
     }
-  };
+  }, []);
+
+  useEffect(() => {
+    if (initialId) void openDetail(initialId);
+  }, [initialId, openDetail]);
 
   const handleCreateWithdrawAction = async (req: OARequestItem) => {
     try {
@@ -136,49 +133,18 @@ export function RequestsPage({ user }: RequestsPageProps) {
         }
       >
         {balance ? (
-          <Row gutter={16} align="middle" data-testid="leave-balance-panel">
-            <Col xs={12} sm={5}>
-              <Statistic title="年度总额 (天)" value={balance.total_days} className="fp-num" />
-            </Col>
-            <Col xs={12} sm={5}>
-              <Statistic
-                title="审批中预占 (天)"
-                value={balance.pending_days}
-                valueStyle={{ color: '#d97706' }}
-                className="fp-num"
-              />
-            </Col>
-            <Col xs={12} sm={5}>
-              <Statistic
-                title="已使用 (天)"
-                value={balance.used_days}
-                valueStyle={{ color: '#475569' }}
-                className="fp-num"
-              />
-            </Col>
-            <Col xs={12} sm={5}>
-              <Statistic
-                title="当前可用 (天)"
-                value={balance.remaining_days}
-                valueStyle={{ color: '#16a34a', fontWeight: 700 }}
-                className="fp-num"
-              />
-            </Col>
-            <Col xs={24} sm={4}>
-              <Progress
-                percent={usedPercent}
-                status={usedPercent >= 90 ? 'exception' : 'active'}
-                format={(p) => `占用 ${p}%`}
-              />
-            </Col>
-          </Row>
+          <div data-testid="leave-balance-panel" className="fp-balance">
+            <div><strong>{balance.remaining_days}</strong> 天可用 <span> / 共 {balance.total_days} 天</span></div>
+            <Progress percent={usedPercent} strokeColor="#638bf1" showInfo={false} />
+            <div className="fp-line"><span>已用 {balance.used_days} 天　·　审批中预占 {balance.pending_days} 天</span><span>已占用 {usedPercent}%</span></div>
+          </div>
         ) : (
           <Empty description="暂无 2027 年假余额记录" />
         )}
       </Card>
 
       {/* Requests Table */}
-      <Card className="fp-card" title="我的申请记录（年假与差旅）">
+      <Card className="fp-card" title="申请记录">
         <Tabs
           activeKey={activeTab}
           onChange={(k) => setActiveTab(k as 'all' | 'leave' | 'trip')}
@@ -195,7 +161,21 @@ export function RequestsPage({ user }: RequestsPageProps) {
           ]}
         />
 
-        <Table<OARequestItem>
+        {screen.md === false ? (
+          <List data-testid="requests-table" loading={loading} dataSource={filtered}
+            locale={{emptyText:'暂无申请记录'}} pagination={{pageSize:10, simple:true}}
+            renderItem={r => <List.Item>
+              <button className="fp-entry" onClick={() => void openDetail(r.id)} data-testid={`view-request-${r.id}`}>
+                <span>
+                  <strong>{r.request_type === 'trip' ? r.destination_city + '出差申请' : '年假申请'}</strong>
+                  <small>{r.start_date} ~ {r.end_date}</small>
+                  {r.processing_status === 'blocked' && <small>阻塞：{r.blocked_reason}</small>}
+                </span>
+                <Tag color={STATUS_TAG[r.status]?.color}>{STATUS_TAG[r.status]?.label ?? r.status}</Tag>
+              </button>
+            </List.Item>}
+          />
+        ) : <Table<OARequestItem> scroll={{x: 960}}
           rowKey="id"
           loading={loading}
           dataSource={filtered}
@@ -221,7 +201,7 @@ export function RequestsPage({ user }: RequestsPageProps) {
               render: (_, r) => (
                 <span className="fp-num">
                   {r.start_date} ~ {r.end_date}
-                  {r.workdays !== null ? ` (${r.workdays}工作日)` : ''}
+                  {r.workdays != null ? ` (${r.workdays}工作日)` : ''}
                 </span>
               ),
             },
@@ -272,7 +252,7 @@ export function RequestsPage({ user }: RequestsPageProps) {
               ),
             },
           ]}
-        />
+        />}
       </Card>
 
       {/* Request Detail & Approval Timeline Drawer */}
@@ -293,7 +273,7 @@ export function RequestsPage({ user }: RequestsPageProps) {
               />
             )}
 
-            <Descriptions bordered column={2} size="small">
+            <Descriptions bordered column={{xs:1,sm:2}} size="small">
               <Descriptions.Item label="类型">
                 {selectedDetail.request_type === 'leave' ? '年假' : '差旅'}
               </Descriptions.Item>

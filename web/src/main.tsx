@@ -10,8 +10,20 @@ createRoot(document.getElementById('root')!).render(
     <ConfigProvider
       locale={zhCN}
       theme={{
+        components: {
+          Card: { borderRadiusLG: 14, headerFontSize: 16 },
+          Menu: { itemBg: 'transparent', itemSelectedBg: '#e6eeff', itemSelectedColor: '#205bd7', itemHeight: 44 },
+          Table: { headerBg: '#f7f9fc', rowHoverBg: '#f7faff' },
+          Button: { primaryShadow: 'none' },
+        },
         token: {
-          colorPrimary: '#1d4ed8',
+          colorPrimary: '#285edc',
+          colorText: '#1c2b42',
+          colorTextSecondary: '#64738a',
+          colorBorderSecondary: '#e5eaf2',
+          colorBorder: '#dce3ed',
+          colorBgLayout: '#fff',
+          controlHeight: 36,
           borderRadius: 8,
           fontFamily:
             "'Inter', -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei', sans-serif",

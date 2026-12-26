@@ -11,7 +11,8 @@ import {
   Typography,
   message,
 } from 'antd';
-import { LockOutlined, SafetyOutlined, UserOutlined } from '@ant-design/icons';
+import { LockOutlined, UserOutlined } from '@ant-design/icons';
+import { Brand } from './Brand';
 import { ApiError, loginDemoAccount, loginWithPassword } from '../api/client';
 import type { DemoAccountItem, HealthResponse, UserProfile } from '../types';
 
@@ -71,6 +72,8 @@ export function LoginView({
 
   return (
     <div className="fp-login-bg">
+      <div className="fp-login-shell">
+      <section className="fp-login-art"><Brand /><h1>安排好今天，<br />从一句话开始。</h1><p>请假、会议和差旅，都在一个工作台。</p></section>
       <Card
         className="fp-card"
         style={{ width: 520, maxWidth: '100%' }}
@@ -78,13 +81,12 @@ export function LoginView({
       >
         <Space direction="vertical" size={4} style={{ width: '100%', marginBottom: 20 }}>
           <Space align="center">
-            <SafetyOutlined style={{ fontSize: 26, color: '#1d4ed8' }} />
             <Typography.Title level={3} style={{ margin: 0 }}>
-              FlowPilot v3.1 智能办公工作台
+              登录 FlowPilot
             </Typography.Title>
           </Space>
           <Typography.Text type="secondary">
-            HttpOnly 会话 Cookie + CSRF 防护 · 所有权限与数据校验均由服务端裁决
+            使用工作账号进入智能办公工作台
           </Typography.Text>
           {health && (
             <Space wrap style={{ marginTop: 8 }}>
@@ -149,7 +151,7 @@ export function LoginView({
           <>
             <Divider plain>
               <Typography.Text type="secondary" style={{ fontSize: 12 }}>
-                开发环境快捷演示账号切换（无前端硬编码凭据）
+                使用演示账号体验
               </Typography.Text>
             </Divider>
             <Space direction="vertical" size={8} style={{ width: '100%' }}>
@@ -174,11 +176,11 @@ export function LoginView({
                     </strong>
                     {acc.display_name}
                   </span>
-                  <Space size={4}>
+                  <Space size={4} wrap>
                     <Tag style={{ margin: 0 }}>{acc.department_name}</Tag>
                     {acc.roles.map((r) => (
                       <Tag key={r} color={ROLE_COLOR[r] ?? 'default'} style={{ margin: 0 }}>
-                        {r}
+                        {{ employee:'员工', manager:'主管', hr:'HR', admin:'管理员' }[r] ?? r}
                       </Tag>
                     ))}
                   </Space>
@@ -188,6 +190,7 @@ export function LoginView({
           </>
         )}
       </Card>
+      </div>
     </div>
   );
 }

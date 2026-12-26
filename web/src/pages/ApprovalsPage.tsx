@@ -3,6 +3,7 @@ import {
   Alert,
   Button,
   Card,
+  Drawer,
   Empty,
   Input,
   Modal,
@@ -41,6 +42,7 @@ interface ApprovalsPageProps {
 }
 
 export function ApprovalsPage({ user }: ApprovalsPageProps) {
+  const [preview, setPreview] = useState<OARequestItem | null>(null);
   const [inbox, setInbox] = useState<InboxResponse | null>(null);
   const [loading, setLoading] = useState(false);
   const [stagedActions, setStagedActions] = useState<PendingActionItem[]>([]);
@@ -167,8 +169,28 @@ export function ApprovalsPage({ user }: ApprovalsPageProps) {
 
   return (
     <Space direction="vertical" size={16} style={{ width: '100%' }}>
+      <Drawer title="待办详情" open={!!preview} width={430} onClose={() => setPreview(null)}>
+        {preview && <div className="fp-review">
+          <h2>{preview.employee_name ?? preview.employee_id} · {preview.request_type === 'trip' ? '差旅' : '年假'}</h2>
+          <p>{preview.start_date} 至 {preview.end_date}</p>
+          <p>{preview.reason || '无补充说明'}</p>
+          {preview.request_type === 'trip' && <p>{preview.departure_city} → {preview.destination_city} · ¥{preview.estimated_cost}</p>}
+          <small>{preview.id}</small>
+          <div className="fp-review-actions">
+            <Button type="primary" onClick={() => {
+              setPreview(null);
+              void handleStageApprove(preview);
+            }}>同意</Button>
+            <Button danger onClick={() => {
+              setPreview(null);
+              setRejectTarget(preview);
+              setRejectComment('');
+            }}>驳回</Button>
+          </div>
+        </div>}
+      </Drawer>
       {stagedActions.length > 0 && (
-        <Card className="fp-card" size="small" title="待确认的审批 / 改期操作卡（逐项确认落库）">
+        <Card className="fp-card" size="small" title="待你确认">
           <Space direction="vertical" size={12} style={{ width: '100%' }}>
             {stagedActions.map((act) => (
               <PendingActionCard
@@ -186,7 +208,7 @@ export function ApprovalsPage({ user }: ApprovalsPageProps) {
         title={
           <Space>
             <CheckSquareOutlined style={{ color: '#1d4ed8' }} />
-            <span>审批与待办中心（当前身份：{user.display_name}）</span>
+            <span>{user.display_name} 的待办</span>
           </Space>
         }
         extra={
@@ -198,7 +220,7 @@ export function ApprovalsPage({ user }: ApprovalsPageProps) {
         <Alert
           type="info"
           showIcon
-          message="所有待审批单据与权限归属均由服务端按角色与管辖部门实时裁决，前端不做权限拦截；审批操作同样走逐项确认卡。"
+          message="同意或驳回后，请核对并确认操作。提交前可取消。"
           style={{ marginBottom: 16 }}
         />
 
@@ -211,8 +233,9 @@ export function ApprovalsPage({ user }: ApprovalsPageProps) {
                 pendingApprovals.length === 0 ? (
                   <Empty description="当前身份下暂无待审批单据" />
                 ) : (
-                  <Table<OARequestItem>
+                  <Table<OARequestItem> scroll={{x: 830}}
                     rowKey="id"
+                    className="fp-approval-list"
                     dataSource={pendingApprovals}
                     pagination={false}
                     data-testid="approvals-table"
@@ -224,7 +247,7 @@ export function ApprovalsPage({ user }: ApprovalsPageProps) {
                       },
                       {
                         title: '申请人',
-                        render: (_, r) => `${r.employee_name ?? r.employee_id} (${r.department_id})`,
+                        render: (_, r) => <Button type="link" style={{padding:0}} onClick={() => setPreview(r)}>{r.employee_name ?? r.employee_id} ({r.department_id})</Button>,
                       },
                       {
                         title: '类型',
@@ -293,7 +316,7 @@ export function ApprovalsPage({ user }: ApprovalsPageProps) {
                 blockedRequests.length === 0 ? (
                   <Empty description="当前无阻塞单据" />
                 ) : (
-                  <Table<OARequestItem>
+                  <Table<OARequestItem> scroll={{x: 830}}
                     rowKey="id"
                     dataSource={blockedRequests}
                     pagination={false}
@@ -342,7 +365,7 @@ export function ApprovalsPage({ user }: ApprovalsPageProps) {
                 pendingReschedules.length === 0 ? (
                   <Empty description="暂无待处理会议改期请求" />
                 ) : (
-                  <Table<RescheduleRequestItem>
+                  <Table<RescheduleRequestItem> scroll={{x: 830}}
                     rowKey="id"
                     dataSource={pendingReschedules}
                     pagination={false}

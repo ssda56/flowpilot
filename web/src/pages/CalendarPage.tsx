@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import {
   Alert,
   Button,
@@ -30,6 +30,7 @@ import {
   fetchDirectoryUsers,
   queryCommonSlots,
 } from '../api/client';
+import { WeekView } from '../components/WeekView';
 import { PendingActionCard } from '../components/PendingActionCard';
 import type {
   CalendarEventItem,
@@ -49,35 +50,15 @@ function getWeekDates(weekStartIso: string): string[] {
   return Array.from({ length: 7 }, (_, i) => addDaysIso(weekStartIso, i));
 }
 
-function formatLocalTime(iso: string): string {
-  const dt = new Date(iso);
-  if (Number.isNaN(dt.getTime())) return iso;
-  return dt.toLocaleTimeString('zh-CN', {
-    hour: '2-digit',
-    minute: '2-digit',
-    hour12: false,
-    timeZone: 'Asia/Shanghai',
-  });
-}
 
-function toShanghaiDate(iso: string): string {
-  const dt = new Date(iso);
-  if (Number.isNaN(dt.getTime())) return iso.slice(0, 10);
-  const parts = new Intl.DateTimeFormat('en-CA', {
-    timeZone: 'Asia/Shanghai',
-    year: 'numeric',
-    month: '2-digit',
-    day: '2-digit',
-  }).format(dt);
-  return parts;
-}
 
 interface CalendarPageProps {
+  initialDate?: string;
   user: UserProfile;
 }
 
-export function CalendarPage({ user }: CalendarPageProps) {
-  const [weekStart, setWeekStart] = useState('2027-05-10');
+export function CalendarPage({ user, initialDate }: CalendarPageProps) {
+  const [weekStart, setWeekStart] = useState(initialDate ?? '2027-05-10');
   const [targetUserId, setTargetUserId] = useState<string>(user.id);
   const [visibility, setVisibility] = useState<string>('title_visible');
   const [events, setEvents] = useState<CalendarEventItem[]>([]);
@@ -105,7 +86,10 @@ export function CalendarPage({ user }: CalendarPageProps) {
   const weekDates = getWeekDates(weekStart);
   const weekEnd = weekDates[6];
 
+  const latestQuery = useRef(0);
   const loadEvents = useCallback(async () => {
+    const query = ++latestQuery.current;
+    setEvents([]);
     setLoading(true);
     try {
       const res = await fetchCalendarEvents({
@@ -113,12 +97,13 @@ export function CalendarPage({ user }: CalendarPageProps) {
         end_date: weekEnd,
         user_id: targetUserId,
       });
+      if (query !== latestQuery.current) return;
       setEvents(res.events);
       setVisibility(res.visibility);
     } catch (err) {
       message.error(err instanceof ApiError ? err.detail : String(err));
     } finally {
-      setLoading(false);
+      if (query === latestQuery.current) setLoading(false);
     }
   }, [targetUserId, weekEnd, weekStart]);
 
@@ -268,7 +253,7 @@ export function CalendarPage({ user }: CalendarPageProps) {
         title={
           <Space>
             <ClockCircleOutlined style={{ color: '#1d4ed8' }} />
-            <span>多人共同空档查询（工作日 09:00–12:00 / 13:00–18:00，15 分钟步长）</span>
+            <span>查找共同空闲时间</span>
           </Space>
         }
         extra={
@@ -291,6 +276,7 @@ export function CalendarPage({ user }: CalendarPageProps) {
           </Button>
         }
       >
+        <p className="fp-caption">工作日 09:00–12:00 / 13:00–18:00，每 15 分钟一个时段</p>
         <Row gutter={12} align="bottom">
           <Col xs={24} md={8}>
             <Typography.Text type="secondary" style={{ fontSize: 12 }}>
@@ -359,6 +345,7 @@ export function CalendarPage({ user }: CalendarPageProps) {
 
         {foundSlots.length > 0 && (
           <List
+            className="fp-slots"
             size="small"
             style={{ marginTop: 12 }}
             bordered
@@ -421,13 +408,14 @@ export function CalendarPage({ user }: CalendarPageProps) {
             <Select
               style={{ width: 200 }}
               value={targetUserId}
-              onChange={setTargetUserId}
+              onChange={id => { setEvents([]); setTargetUserId(id); }}
               data-testid="calendar-user-select"
               options={directory.map((u) => ({
                 value: u.id,
                 label: u.id === user.id ? `${u.id} 本人` : `${u.id} ${u.display_name} (忙闲)`,
               }))}
             />
+            <Button size="small" onClick={() => setWeekStart(new Date().toLocaleDateString('sv-SE', {timeZone:'Asia/Shanghai'}))}>今天</Button>
             <Button size="small" onClick={() => setWeekStart(addDaysIso(weekStart, -7))}>
               上一周
             </Button>
@@ -453,91 +441,60 @@ export function CalendarPage({ user }: CalendarPageProps) {
           />
         )}
 
-        <div className="fp-week-grid" data-testid="calendar-week-grid">
-          {weekDates.map((d) => {
-            const dayEvents = events.filter((ev) => {
-              const sDate = toShanghaiDate(ev.start_at);
-              const eDate = toShanghaiDate(ev.end_at);
-              return d >= sDate && d <= eDate;
-            });
-            return (
-              <div key={d} className="fp-day-col">
-                <Typography.Text strong className="fp-num" style={{ display: 'block', marginBottom: 8 }}>
-                  {d}
-                </Typography.Text>
-                {dayEvents.length === 0 ? (
-                  <Typography.Text type="secondary" style={{ fontSize: 12 }}>
-                    空闲
-                  </Typography.Text>
-                ) : (
-                  dayEvents.map((ev, idx) => (
-                    <div
-                      key={`${ev.id ?? 'busy'}-${idx}`}
-                      className={`fp-event-chip ${ev.event_type}`}
-                    >
-                      <div style={{ fontWeight: 600 }}>{ev.title}</div>
-                      <div className="fp-mono" style={{ color: '#475569' }}>
-                        {formatLocalTime(ev.start_at)} - {formatLocalTime(ev.end_at)}
-                      </div>
-                      {isViewingSelf && ev.event_type === 'meeting' && ev.id && (
-                        <Space size={4} style={{ marginTop: 4 }} wrap>
-                          {ev.organizer_id === user.id ? (
-                            <>
-                              <Button
-                                size="small"
-                                type="link"
-                                style={{ padding: 0, height: 'auto', fontSize: 11 }}
-                                onClick={() => {
-                                  setMoveModalEvent(ev);
-                                  moveForm.setFieldsValue({
-                                    start_at: ev.start_at,
-                                    end_at: ev.end_at,
-                                  });
-                                }}
-                              >
-                                改期
-                              </Button>
-                              <Button
-                                size="small"
-                                type="link"
-                                danger
-                                style={{ padding: 0, height: 'auto', fontSize: 11 }}
-                                onClick={() => void handleCancelMeetingAction(ev)}
-                              >
-                                取消
-                              </Button>
-                            </>
-                          ) : (
-                            <Button
-                              size="small"
-                              type="link"
-                              style={{ padding: 0, height: 'auto', fontSize: 11 }}
-                              onClick={() => {
-                                setRescheduleModalEvent(ev);
-                                rescheduleForm.setFieldsValue({
-                                  proposed_start_at: ev.start_at,
-                                  proposed_end_at: ev.end_at,
-                                  reason: '时间冲突申请改期',
-                                });
-                              }}
-                            >
-                              申请改期
-                            </Button>
-                          )}
-                        </Space>
-                      )}
-                    </div>
-                  ))
-                )}
-              </div>
-            );
-          })}
-        </div>
+        <WeekView days={weekDates} events={events} privateView={visibility === 'private'}
+          actions={ev => isViewingSelf && ev.event_type === 'meeting' && ev.id && (
+            <Space size={4} style={{ marginTop: 4 }} wrap>
+              {ev.organizer_id === user.id ? (
+                <>
+                  <Button
+                    size="small"
+                    type="link"
+                    style={{ padding: 0, height: 'auto', fontSize: 11 }}
+                    onClick={() => {
+                      setMoveModalEvent(ev);
+                      moveForm.setFieldsValue({
+                        start_at: ev.start_at,
+                        end_at: ev.end_at,
+                      });
+                    }}
+                  >
+                    改期
+                  </Button>
+                  <Button
+                    size="small"
+                    type="link"
+                    danger
+                    style={{ padding: 0, height: 'auto', fontSize: 11 }}
+                    onClick={() => void handleCancelMeetingAction(ev)}
+                  >
+                    取消
+                  </Button>
+                </>
+              ) : (
+                <Button
+                  size="small"
+                  type="link"
+                  style={{ padding: 0, height: 'auto', fontSize: 11 }}
+                  onClick={() => {
+                    setRescheduleModalEvent(ev);
+                    rescheduleForm.setFieldsValue({
+                      proposed_start_at: ev.start_at,
+                      proposed_end_at: ev.end_at,
+                      reason: '时间冲突申请改期',
+                    });
+                  }}
+                >
+                  申请改期
+                </Button>
+              )}
+            </Space>
+          )}
+        />
       </Card>
 
       {/* Create Meeting Modal */}
       <Modal
-        title="新建会议（生成待确认卡片）"
+        title="新建会议"
         open={createModalOpen}
         onCancel={() => setCreateModalOpen(false)}
         onOk={() => createForm.submit()}
