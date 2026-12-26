@@ -33,12 +33,14 @@ from backend.app.services.rbac import (
 router = APIRouter(prefix="/api", tags=["auth"])
 
 SESSION_TTL_HOURS = 12
+DEMO_ACCOUNT_IDS = frozenset({"E01", "E02", "M01", "M02", "H01"})
 ApproverUserDep = Annotated[User, Depends(require_roles("manager", "hr"))]
 
 
 class SessionCreateRequest(BaseModel):
     username: str = Field(min_length=1, max_length=64)
-    password: str = Field(min_length=1, max_length=128)
+    password: str | None = Field(default=None, min_length=1, max_length=128)
+    demo_switch: bool = False
 
 
 class UserProfileResponse(BaseModel):
@@ -109,11 +111,23 @@ async def create_session(
         .where(or_(User.username == body.username, User.id == body.username))
     )
     user = (await db.execute(stmt)).scalar_one_or_none()
-    if user is None or not verify_password(body.password, user.password_hash):
-        raise HTTPException(
-            status_code=status.HTTP_401_UNAUTHORIZED,
-            detail="Invalid username or password",
-        )
+    if body.demo_switch:
+        if settings.app_env == "prod":
+            raise HTTPException(
+                status_code=status.HTTP_403_FORBIDDEN,
+                detail="Demo account switching is disabled in production",
+            )
+        if user is None or user.id not in DEMO_ACCOUNT_IDS:
+            raise HTTPException(
+                status_code=status.HTTP_401_UNAUTHORIZED,
+                detail="Invalid demo account",
+            )
+    else:
+        if user is None or not body.password or not verify_password(body.password, user.password_hash):
+            raise HTTPException(
+                status_code=status.HTTP_401_UNAUTHORIZED,
+                detail="Invalid username or password",
+            )
     if not user.is_active:
         raise HTTPException(
             status_code=status.HTTP_403_FORBIDDEN,
@@ -203,3 +217,60 @@ async def get_approver_scope(
         can_approve_leave_l2=("hr" in roles and len(hr_scope_ids) > 0),
         can_approve_trip=("manager" in roles),
     )
+
+
+@router.get("/demo/accounts")
+async def list_demo_accounts(db: DbSessionDep) -> dict[str, object]:
+    if settings.app_env == "prod":
+        return {"enabled": False, "items": []}
+    rows = (
+        await db.execute(
+            select(User)
+            .options(selectinload(User.department))
+            .where(User.id.in_(DEMO_ACCOUNT_IDS), User.is_active.is_(True))
+            .order_by(User.id.asc())
+        )
+    ).scalars().all()
+    items = []
+    for u in rows:
+        roles = sorted(await get_user_roles(db, u))
+        items.append(
+            {
+                "id": u.id,
+                "username": u.username,
+                "display_name": u.display_name,
+                "role": u.role,
+                "roles": roles,
+                "department_id": u.department_id,
+                "department_name": u.department.name if u.department else u.department_id,
+            }
+        )
+    return {"enabled": True, "items": items}
+
+
+@router.get("/directory/users")
+async def list_directory_users(
+    _session: CurrentSessionDep,
+    db: DbSessionDep,
+) -> dict[str, object]:
+    rows = (
+        await db.execute(
+            select(User)
+            .options(selectinload(User.department))
+            .where(User.is_active.is_(True))
+            .order_by(User.id.asc())
+        )
+    ).scalars().all()
+    return {
+        "items": [
+            {
+                "id": u.id,
+                "display_name": u.display_name,
+                "department_id": u.department_id,
+                "department_name": u.department.name if u.department else u.department_id,
+                "role": u.role,
+                "calendar_visibility": u.calendar_visibility,
+            }
+            for u in rows
+        ]
+    }

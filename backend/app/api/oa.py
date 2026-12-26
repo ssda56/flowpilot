@@ -381,11 +381,13 @@ async def _query_pending_approvals_for_actor(
     items: list[dict[str, Any]] = []
     for req in candidates:
         emp = emp_map.get(req.employee_id)
+        item_data = _serialize_request(req)
+        item_data["employee_name"] = emp.display_name if emp else req.employee_id
         if req.status == "pending_manager" and "manager" in roles:
             if (emp and emp.manager_id == actor.id) or req.department_id in managed_depts:
-                items.append(_serialize_request(req))
+                items.append(item_data)
         elif req.status == "pending_hr" and "hr" in roles and req.department_id in hr_depts:
-            items.append(_serialize_request(req))
+            items.append(item_data)
     return items
 
 
@@ -435,8 +437,33 @@ async def get_inbox(
         .all()
     )
 
+    roles = await get_user_roles(db, user)
+    managed_depts = set(await get_managed_department_ids(db, user.id))
+    hr_depts = set(await get_hr_scope_department_ids(db, user.id))
+    blocked_rows = list(
+        (
+            await db.execute(
+                select(Request)
+                .where(Request.processing_status == "blocked")
+                .order_by(Request.blocked_at.desc())
+            )
+        )
+        .scalars()
+        .all()
+    )
+    blocked_items: list[dict[str, Any]] = []
+    for req in blocked_rows:
+        if (
+            req.employee_id == user.id
+            or ("manager" in roles and req.department_id in managed_depts)
+            or ("hr" in roles and req.department_id in hr_depts)
+            or "admin" in roles
+        ):
+            blocked_items.append(_serialize_request(req))
+
     return {
         "pending_approvals": pending_approvals,
+        "blocked_requests": blocked_items,
         "pending_reschedule_requests": [
             {
                 "id": rr.id,
