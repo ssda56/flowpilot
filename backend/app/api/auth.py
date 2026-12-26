@@ -17,12 +17,17 @@ from backend.app.api.deps import (
     require_roles,
 )
 from backend.app.config import settings
-from backend.app.db.models import Department, User, UserSession
+from backend.app.db.models import User, UserSession
 from backend.app.infrastructure.security import (
     SESSION_COOKIE_NAME,
     generate_csrf_token,
     generate_session_id,
     verify_password,
+)
+from backend.app.services.rbac import (
+    get_hr_scope_department_ids,
+    get_managed_department_ids,
+    get_user_roles,
 )
 
 router = APIRouter(prefix="/api", tags=["auth"])
@@ -42,10 +47,12 @@ class UserProfileResponse(BaseModel):
     display_name: str
     email: str
     role: str
+    roles: list[str]
     department_id: str
     department_name: str
     manager_id: str | None
     managed_department_ids: list[str]
+    hr_scope_department_ids: list[str]
 
 
 class MeResponse(UserProfileResponse):
@@ -62,32 +69,30 @@ class SessionCreateResponse(BaseModel):
 class ApproverScopeResponse(BaseModel):
     user_id: str
     role: str
+    roles: list[str]
     managed_department_ids: list[str]
+    hr_scope_department_ids: list[str]
     can_approve_leave_l1: bool
     can_approve_leave_l2: bool
     can_approve_trip: bool
 
 
-async def _get_managed_department_ids(db: AsyncSession, user_id: str) -> list[str]:
-    stmt = (
-        select(Department.id)
-        .where(Department.manager_id == user_id)
-        .order_by(Department.id.asc())
-    )
-    return list((await db.execute(stmt)).scalars().all())
-
-
-def _build_user_profile(user: User, managed_dept_ids: list[str]) -> UserProfileResponse:
+async def _build_user_profile(db: AsyncSession, user: User) -> UserProfileResponse:
+    roles = sorted(await get_user_roles(db, user))
+    managed_dept_ids = await get_managed_department_ids(db, user.id)
+    hr_scope_ids = await get_hr_scope_department_ids(db, user.id)
     return UserProfileResponse(
         id=user.id,
         username=user.username,
         display_name=user.display_name,
         email=user.email,
         role=user.role,
+        roles=roles,
         department_id=user.department_id,
         department_name=user.department.name if user.department else user.department_id,
         manager_id=user.manager_id,
         managed_department_ids=managed_dept_ids,
+        hr_scope_department_ids=hr_scope_ids,
     )
 
 
@@ -141,9 +146,8 @@ async def create_session(
         max_age=SESSION_TTL_HOURS * 3600,
     )
 
-    managed_dept_ids = await _get_managed_department_ids(db, user.id)
     return SessionCreateResponse(
-        user=_build_user_profile(user, managed_dept_ids),
+        user=await _build_user_profile(db, user),
         csrf_token=csrf_token,
         expires_at=expires_at,
     )
@@ -173,9 +177,7 @@ async def get_me(
     user_session: CurrentSessionDep,
     db: DbSessionDep,
 ) -> MeResponse:
-    user = user_session.user
-    managed_dept_ids = await _get_managed_department_ids(db, user.id)
-    profile = _build_user_profile(user, managed_dept_ids)
+    profile = await _build_user_profile(db, user_session.user)
     return MeResponse(
         **profile.model_dump(),
         csrf_token=user_session.csrf_token,
@@ -188,12 +190,16 @@ async def get_approver_scope(
     user: ApproverUserDep,
     db: DbSessionDep,
 ) -> ApproverScopeResponse:
-    managed_dept_ids = await _get_managed_department_ids(db, user.id)
+    roles = await get_user_roles(db, user)
+    managed_dept_ids = await get_managed_department_ids(db, user.id)
+    hr_scope_ids = await get_hr_scope_department_ids(db, user.id)
     return ApproverScopeResponse(
         user_id=user.id,
         role=user.role,
+        roles=sorted(roles),
         managed_department_ids=managed_dept_ids,
-        can_approve_leave_l1=(user.role == "manager"),
-        can_approve_leave_l2=(user.role == "hr"),
-        can_approve_trip=(user.role == "manager"),
+        hr_scope_department_ids=hr_scope_ids,
+        can_approve_leave_l1=("manager" in roles),
+        can_approve_leave_l2=("hr" in roles and len(hr_scope_ids) > 0),
+        can_approve_trip=("manager" in roles),
     )

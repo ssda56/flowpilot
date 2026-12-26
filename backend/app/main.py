@@ -8,6 +8,7 @@ from sqlalchemy.ext.asyncio import AsyncEngine
 
 from backend.app.api.auth import router as auth_router
 from backend.app.api.health import router as health_router
+from backend.app.api.oa import router as oa_router
 from backend.app.config import Settings, settings
 from backend.app.db.checkpoints import CheckpointManager
 from backend.app.db.engine import create_async_db_engine, create_session_factory
@@ -67,6 +68,7 @@ def create_app(
 
     app.include_router(health_router)
     app.include_router(auth_router)
+    app.include_router(oa_router)
     return app
 
 

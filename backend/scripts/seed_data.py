@@ -29,11 +29,14 @@ from backend.app.db.engine import create_async_db_engine, create_session_factory
 from backend.app.db.models import (
     CalendarLock,
     Department,
+    HrScope,
     LeaveBalance,
     PolicyClause,
     PolicyDocument,
     PolicyRule,
+    Role,
     User,
+    UserRole,
     WorkCalendar,
 )
 from backend.app.infrastructure.clock import Clock, default_clock
@@ -84,6 +87,16 @@ async def seed_database(
     calendar_data = _load_json("calendars/work_calendar_2027.json")
     policies_data = _load_json("policies/seed_policies.json")
 
+    # 0. Roles
+    role_rows = accounts_data.get("roles", [])
+    if role_rows:
+        role_stmt = mysql_insert(Role).values(role_rows)
+        role_stmt = role_stmt.on_duplicate_key_update(
+            name=role_stmt.inserted.name,
+            description=role_stmt.inserted.description,
+        )
+        await session.execute(role_stmt)
+
     # 1. Departments (insert without manager_id first to satisfy circular FK with users)
     dept_rows = [
         {
@@ -114,6 +127,7 @@ async def seed_database(
             role=u["role"],
             department_id=u["department_id"],
             manager_id=u["manager_id"],
+            calendar_visibility=u.get("calendar_visibility", "busy_only"),
             is_active=True,
             created_at=now,
             updated_at=now,
@@ -124,10 +138,32 @@ async def seed_database(
             role=user_stmt.inserted.role,
             department_id=user_stmt.inserted.department_id,
             manager_id=user_stmt.inserted.manager_id,
+            calendar_visibility=user_stmt.inserted.calendar_visibility,
             is_active=user_stmt.inserted.is_active,
             updated_at=now,
         )
         await session.execute(user_stmt)
+
+    # 2b. User roles & HR scopes
+    user_role_rows = [
+        {"user_id": u["id"], "role_code": role_code, "created_at": now}
+        for u in accounts_data["users"]
+        for role_code in u.get("roles", [u["role"]])
+    ]
+    if user_role_rows:
+        ur_stmt = mysql_insert(UserRole).values(user_role_rows)
+        ur_stmt = ur_stmt.on_duplicate_key_update(role_code=ur_stmt.inserted.role_code)
+        await session.execute(ur_stmt)
+
+    hr_scope_rows = [
+        {"user_id": u["id"], "department_id": dept_id, "created_at": now}
+        for u in accounts_data["users"]
+        for dept_id in u.get("hr_scopes", [])
+    ]
+    if hr_scope_rows:
+        hs_stmt = mysql_insert(HrScope).values(hr_scope_rows)
+        hs_stmt = hs_stmt.on_duplicate_key_update(department_id=hs_stmt.inserted.department_id)
+        await session.execute(hs_stmt)
 
     # 3. Bind department.manager_id approval jurisdictions now that users exist
     for d in accounts_data["departments"]:

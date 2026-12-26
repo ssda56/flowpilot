@@ -15,6 +15,7 @@ from backend.app.infrastructure.security import (
     SESSION_COOKIE_NAME,
     constant_time_equals,
 )
+from backend.app.services.rbac import get_user_roles
 
 
 def get_clock(request: Request) -> Clock:
@@ -101,8 +102,9 @@ CsrfSessionDep = Annotated[UserSession, Depends(require_csrf)]
 def require_roles(*allowed_roles: str) -> Callable[..., Any]:
     allowed = frozenset(allowed_roles)
 
-    async def _dependency(user: CurrentUserDep) -> User:
-        if user.role not in allowed:
+    async def _dependency(user: CurrentUserDep, db: DbSessionDep) -> User:
+        roles = await get_user_roles(db, user)
+        if not roles.intersection(allowed):
             raise HTTPException(
                 status_code=status.HTTP_403_FORBIDDEN,
                 detail="Insufficient role permissions",

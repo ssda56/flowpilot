@@ -1,4 +1,26 @@
 {
+  "roles": [
+    {
+      "code": "employee",
+      "name": "普通员工",
+      "description": "可提交请假/差旅申请、发起会议与改期请求"
+    },
+    {
+      "code": "manager",
+      "name": "部门主管",
+      "description": "负责所辖部门年假一级审批与差旅单级审批"
+    },
+    {
+      "code": "hr",
+      "name": "人力资源审批人",
+      "description": "负责所辖部门年假二级审批与阻塞单据维护"
+    },
+    {
+      "code": "admin",
+      "name": "系统管理员",
+      "description": "系统配置与维护角色"
+    }
+  ],
   "departments": [
     {
       "id": "D_RD",
@@ -24,6 +46,9 @@
       "email": "m01@flowpilot.local",
       "password": "demo-password-M01",
       "role": "manager",
+      "roles": ["employee", "manager"],
+      "hr_scopes": [],
+      "calendar_visibility": "busy_only",
       "department_id": "D_RD",
       "manager_id": null,
       "annual_leave_2027": 12
@@ -35,6 +60,9 @@
       "email": "m02@flowpilot.local",
       "password": "demo-password-M02",
       "role": "manager",
+      "roles": ["employee", "manager"],
+      "hr_scopes": [],
+      "calendar_visibility": "busy_only",
       "department_id": "D_SALES",
       "manager_id": null,
       "annual_leave_2027": 12
@@ -46,6 +74,9 @@
       "email": "h01@flowpilot.local",
       "password": "demo-password-H01",
       "role": "hr",
+      "roles": ["employee", "hr"],
+      "hr_scopes": ["D_RD", "D_SALES", "D_HR"],
+      "calendar_visibility": "busy_only",
       "department_id": "D_HR",
       "manager_id": null,
       "annual_leave_2027": 15
@@ -57,6 +88,9 @@
       "email": "e01@flowpilot.local",
       "password": "demo-password-E01",
       "role": "employee",
+      "roles": ["employee"],
+      "hr_scopes": [],
+      "calendar_visibility": "busy_only",
       "department_id": "D_RD",
       "manager_id": "M01",
       "annual_leave_2027": 10
@@ -68,6 +102,9 @@
       "email": "e02@flowpilot.local",
       "password": "demo-password-E02",
       "role": "employee",
+      "roles": ["employee"],
+      "hr_scopes": [],
+      "calendar_visibility": "busy_only",
       "department_id": "D_SALES",
       "manager_id": "M02",
       "annual_leave_2027": 8
