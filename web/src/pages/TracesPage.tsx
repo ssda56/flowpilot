@@ -1,6 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
 import {
-  Alert,
   Button,
   Card,
   Col,
@@ -151,6 +150,8 @@ export function TracesPage({ user, health, initialRunId }: TracesPageProps) {
             locale={{ emptyText: '暂无运行记录' }}
             renderItem={(item) => (
               <List.Item
+                role="button" tabIndex={0}
+                onKeyDown={e => { if(e.key === "Enter") void loadRunDetail(item.id); }}
                 style={{
                   cursor: 'pointer',
                   background: detail?.id === item.id ? '#eff6ff' : undefined,
@@ -161,13 +162,12 @@ export function TracesPage({ user, health, initialRunId }: TracesPageProps) {
                 onClick={() => void loadRunDetail(item.id)}
               >
                 <Space direction="vertical" size={2} style={{ width: '100%' }}>
-                  <Space style={{ width: '100%', justifyContent: 'space-between' }}>
+                  <strong className="fp-trace-name">{item.input_text}</strong>
+                  <Space wrap style={{ width: '100%', justifyContent: 'space-between' }}>
                     <span className="fp-mono">{item.id}</span>
                     <Tag color={STATUS_COLOR[item.status] ?? 'default'}>{item.status}</Tag>
                   </Space>
-                  <Typography.Text ellipsis style={{ fontSize: 12 }}>
-                    {item.input_text}
-                  </Typography.Text>
+
                   <Space size={6}>
                     {item.route && <Tag style={{ margin: 0 }}>{item.route}</Tag>}
                     <Typography.Text type="secondary" style={{ fontSize: 11 }}>
@@ -190,7 +190,7 @@ export function TracesPage({ user, health, initialRunId }: TracesPageProps) {
               loading={loadingDetail}
               title={
                 <Space wrap>
-                  <span>运行执行详情</span>
+                  <span>执行详情</span>
                   <Tag className="fp-mono" color="blue">
                     {detail.id}
                   </Tag>
@@ -199,14 +199,13 @@ export function TracesPage({ user, health, initialRunId }: TracesPageProps) {
                 </Space>
               }
             >
-              <Alert
-                type="info"
-                showIcon
-                message="仅展示脱敏追踪事件与摘要，严禁回显凭据、Cookie 或原始敏感连接串。"
-                style={{ marginBottom: 12 }}
-              />
+              <div className="fp-metrics">
+                <div>调用次数<b>{detail.call_traces.length}</b></div>
+                <div>执行耗时<b>{budget?.elapsed_seconds != null ? String(budget.elapsed_seconds)+' s' : '—'}</b></div>
+                <div>已确认操作<b>{receipts.filter(item => item.status === 'confirmed').length}</b></div>
+              </div>
 
-              <Descriptions size="small" column={2} bordered>
+              <Descriptions size="small" column={{xs:1,sm:2}} bordered>
                 <Descriptions.Item label="Thread ID">
                   <span className="fp-mono">{detail.thread_id}</span>
                 </Descriptions.Item>
@@ -238,7 +237,7 @@ export function TracesPage({ user, health, initialRunId }: TracesPageProps) {
 
             {/* Agent & Tool Call Traces */}
             <Card className="fp-card" size="small" title={`Agent 与工具调用明细 (${detail.call_traces.length})`}>
-              <Table<CallTraceItem>
+              <Table<CallTraceItem> scroll={{x: 690}}
                 rowKey="id"
                 size="small"
                 pagination={false}
@@ -257,14 +256,14 @@ export function TracesPage({ user, health, initialRunId }: TracesPageProps) {
                   {
                     title: '耗时 (ms)',
                     dataIndex: 'latency_ms',
-                    render: (v: number) => <span className="fp-num">{v} ms</span>,
+                    render: (v: number) => <div className="fp-latency">{v} ms<i style={{width: (100*v / Math.max(1,...detail.call_traces.map(call => call.latency_ms)))+'%'}} /></div>,
                   },
                   {
-                    title: '脱敏输出摘要 (token / 重试 / 缓存)',
+                    title: '调用摘要',
                     dataIndex: 'output_summary',
                     render: (v: Record<string, unknown>) => (
                       <Typography.Text className="fp-mono" style={{ fontSize: 11 }}>
-                        {JSON.stringify(v)}
+                        <details><summary>展开</summary>{JSON.stringify(v)}</details>
                       </Typography.Text>
                     ),
                   },
@@ -279,7 +278,7 @@ export function TracesPage({ user, health, initialRunId }: TracesPageProps) {
                   color: ev.event_type.includes('failed') ? 'red' : 'blue',
                   children: (
                     <Space direction="vertical" size={2}>
-                      <Space>
+                      <Space wrap>
                         <Tag className="fp-mono">#{ev.seq}</Tag>
                         <Typography.Text strong className="fp-mono">
                           {ev.event_type}
@@ -291,7 +290,7 @@ export function TracesPage({ user, health, initialRunId }: TracesPageProps) {
                         )}
                       </Space>
                       <Typography.Text type="secondary" className="fp-mono">
-                        {JSON.stringify(ev.payload)}
+                        <details><summary>事件数据</summary>{JSON.stringify(ev.payload)}</details>
                       </Typography.Text>
                     </Space>
                   ),
@@ -301,7 +300,7 @@ export function TracesPage({ user, health, initialRunId }: TracesPageProps) {
 
             {/* Final Business Receipts */}
             {receipts.length > 0 && (
-              <Card className="fp-card" size="small" title="最终业务确认回执">
+              <Card className="fp-card" size="small" title="操作与回执">
                 <List
                   size="small"
                   dataSource={receipts}

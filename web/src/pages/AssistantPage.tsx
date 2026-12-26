@@ -27,9 +27,8 @@ import {
   NodeIndexOutlined,
   ReloadOutlined,
   SaveOutlined,
-  SendOutlined,
+  ArrowUpOutlined, CalendarOutlined, CoffeeOutlined, CarOutlined, BookOutlined,
   StopOutlined,
-  ThunderboltOutlined,
 } from '@ant-design/icons';
 import {
   ApiError,
@@ -43,6 +42,7 @@ import {
   previewTrip,
   resumeChatRun,
 } from '../api/client';
+import { Welcome } from '../components/Welcome';
 import { PendingActionCard } from '../components/PendingActionCard';
 import type {
   ConflictReport,
@@ -79,10 +79,12 @@ const LAST_RUN_STORAGE_KEY = 'fp_last_run_id';
 interface AssistantPageProps {
   user: UserProfile;
   health: HealthResponse | null;
+  onOpenCalendar: (date: string) => void;
+  onOpenRequests: (id?: string) => void;
   onInspectRun: (runId: string) => void;
 }
 
-export function AssistantPage({ user, health, onInspectRun }: AssistantPageProps) {
+export function AssistantPage({ user, health, onInspectRun, onOpenCalendar, onOpenRequests }: AssistantPageProps) {
   const [inputText, setInputText] = useState('');
   const [submitting, setSubmitting] = useState(false);
   const [resuming, setResuming] = useState(false);
@@ -316,6 +318,7 @@ export function AssistantPage({ user, health, onInspectRun }: AssistantPageProps
         },
       });
       setManualActions((prev) => [act, ...prev]);
+      setManualOpen(false);
       message.success('已生成年假确认卡，请核对后点击确认执行');
     } catch (err) {
       message.error(err instanceof ApiError ? err.detail : String(err));
@@ -370,6 +373,7 @@ export function AssistantPage({ user, health, onInspectRun }: AssistantPageProps
         },
       });
       setManualActions((prev) => [act, ...prev]);
+      setManualOpen(false);
       message.success('已生成差旅确认卡，请核对后点击确认执行');
     } catch (err) {
       message.error(err instanceof ApiError ? err.detail : String(err));
@@ -395,6 +399,7 @@ export function AssistantPage({ user, health, onInspectRun }: AssistantPageProps
         },
       });
       setManualActions((prev) => [act, ...prev]);
+      setManualOpen(false);
       message.success('已生成创建会议确认卡，请核对后点击确认执行');
     } catch (err) {
       message.error(err instanceof ApiError ? err.detail : String(err));
@@ -415,104 +420,69 @@ export function AssistantPage({ user, health, onInspectRun }: AssistantPageProps
 
   const isRunning = runDetail?.status === 'queued' || runDetail?.status === 'running';
 
+  const composer = (
+    <>
+      <div className="fp-composer">
+        <Input.TextArea
+          variant="borderless"
+          autoSize={{minRows: runDetail ? 1 : 3, maxRows: 7}}
+          value={inputText}
+          aria-label="办公需求"
+          onChange={e => setInputText(e.target.value)}
+          onPressEnter={e => {
+            if (e.shiftKey || e.nativeEvent.isComposing || e.keyCode === 229) return;
+            e.preventDefault();
+            if (!isRunning && !submitting) void handleSend();
+          }}
+          placeholder="说说你要办的事，例如「下周一请假，帮我看看有没有冲突」"
+          disabled={submitting || isRunning}
+          data-testid="chat-input"
+        />
+        <div className="fp-line">
+          <Button icon={<FormOutlined />} data-testid="open-manual-form-btn" onClick={() => setManualOpen(true)}>手动填写</Button>
+          <Space>
+            {isRunning ? <Button danger icon={<StopOutlined />} onClick={() => void handleCancelRun()}>取消</Button> :
+              <span className="fp-desk fp-hint">Enter 发送</span>}
+            <Button type="primary" aria-label="发送" className="fp-send" icon={<ArrowUpOutlined />}
+              loading={submitting} disabled={isRunning || !inputText.trim()}
+              data-testid="chat-send-btn" onClick={() => void handleSend()} />
+          </Space>
+        </div>
+      </div>
+      <div className={runDetail ? 'fp-quick compact' : 'fp-quick'}>
+        {[
+          {prompt: QUICK_PROMPTS[0], title:'请年假', hint:'核对余额与冲突', icon: <CoffeeOutlined />, color:''},
+          {prompt: QUICK_PROMPTS[2], title:'安排会议', hint:'查找共同空闲', icon:<CalendarOutlined />,color:'teal'},
+          {prompt: QUICK_PROMPTS[1], title:'规划差旅', hint:'查询路线和预算', icon:<CarOutlined />, color:'purple'},
+          {prompt: QUICK_PROMPTS[3], title:'查询制度', hint:'查看适用条款', icon:<BookOutlined />, color:'amber'},
+        ].map(({prompt,title,hint,icon,color}) =>
+          <button key={title} onClick={() => setInputText(prompt.text)} disabled={isRunning || submitting}
+            data-testid={`quick-prompt-${prompt.label}`}>
+            <span className={'fp-tile '+color}>{icon}</span>
+            <span><strong>{title}</strong><small>{hint}</small></span>
+          </button>)}
+      </div>
+    </>
+  );
+
   return (
     <Space direction="vertical" size={16} style={{ width: '100%' }}>
-      {/* Top command bar */}
-      <Card
-        className="fp-card"
-        title={
-          <Space>
-            <ThunderboltOutlined style={{ color: '#1d4ed8' }} />
-            <span>智能办公助手（{user.display_name}）</span>
-            {runDetail && (
-              <Tag className="fp-mono" color="blue">
-                {runDetail.id}
-              </Tag>
-            )}
-            {runDetail?.route && <Tag color="geekblue">路由: {runDetail.route}</Tag>}
-          </Space>
-        }
-        extra={
-          <Space>
-            <Button
-              icon={<FormOutlined />}
-              data-testid="open-manual-form-btn"
-              onClick={() => setManualOpen(true)}
-            >
-              手填表单 / 草案入口
-            </Button>
-            {runDetail && (
-              <>
-                <Button
-                  icon={<ReloadOutlined />}
-                  onClick={() => void hydrateRunSnapshot(runDetail.id)}
-                >
-                  恢复快照
-                </Button>
-                <Button
-                  icon={<NodeIndexOutlined />}
-                  data-testid="inspect-run-trace-btn"
-                  onClick={() => onInspectRun(runDetail.id)}
-                >
-                  查看执行详情
-                </Button>
-              </>
-            )}
-          </Space>
-        }
-      >
-        <Space direction="vertical" size={12} style={{ width: '100%' }}>
+      {!runDetail && !manualActions.length ? (
+        <Welcome name={user.display_name} onOpenCalendar={onOpenCalendar} onOpenRequests={onOpenRequests}>{composer}</Welcome>
+      ) : <>
+        {composer}
+        {runDetail && <div className="fp-line fp-task-heading">
+          <h2>当前任务</h2>
           <Space wrap>
-            <Typography.Text type="secondary" style={{ fontSize: 12 }}>
-              快捷场景：
-            </Typography.Text>
-            {QUICK_PROMPTS.map((q) => (
-              <Button
-                key={q.label}
-                size="small"
-                onClick={() => setInputText(q.text)}
-                data-testid={`quick-prompt-${q.label}`}
-              >
-                {q.label}
-              </Button>
-            ))}
+            <Button icon={<ReloadOutlined />} onClick={() => void hydrateRunSnapshot(runDetail.id)}>刷新</Button>
+            <Button icon={<NodeIndexOutlined />} data-testid="inspect-run-trace-btn" onClick={() => onInspectRun(runDetail.id)}>执行详情</Button>
+            {!isRunning && !runDetail.interrupt_id && !manualActions.length && <Button onClick={() => {
+              sessionStorage.removeItem(LAST_RUN_STORAGE_KEY);
+              setRunDetail(null);
+            }}>返回首页</Button>}
           </Space>
-
-          <Space.Compact style={{ width: '100%' }}>
-            <Input
-              size="large"
-              value={inputText}
-              onChange={(e) => setInputText(e.target.value)}
-              onPressEnter={() => void handleSend()}
-              placeholder="例如：我要在 2027-05-10 到 2027-05-12 请年假并处理冲突会议..."
-              disabled={submitting || isRunning}
-              data-testid="chat-input"
-            />
-            <Button
-              type="primary"
-              size="large"
-              icon={<SendOutlined />}
-              loading={submitting}
-              disabled={isRunning || !inputText.trim()}
-              data-testid="chat-send-btn"
-              onClick={() => void handleSend()}
-            >
-              发送
-            </Button>
-            {isRunning && (
-              <Button
-                danger
-                size="large"
-                icon={<StopOutlined />}
-                onClick={() => void handleCancelRun()}
-              >
-                取消
-              </Button>
-            )}
-          </Space.Compact>
-        </Space>
-      </Card>
-
+        </div>}
+      </>}
       {/* Live SSE progress & Run result */}
       {runDetail && (
         <Row gutter={16}>
@@ -520,7 +490,7 @@ export function AssistantPage({ user, health, onInspectRun }: AssistantPageProps
             <Card
               className="fp-card"
               size="small"
-              title="SSE 实时节点进度"
+              title="任务进度"
               extra={
                 <Tag
                   color={
@@ -531,13 +501,19 @@ export function AssistantPage({ user, health, onInspectRun }: AssistantPageProps
                         : 'default'
                   }
                 >
-                  SSE: {sseState}
+                  {{ idle:'等待中', connected:'实时更新', reconnecting:'重连中', closed:'已断开' }[sseState]}
                 </Tag>
               }
             >
               <Typography.Paragraph type="secondary" style={{ fontSize: 12, marginBottom: 12 }}>
                 输入：{runDetail.input_text}
               </Typography.Paragraph>
+              <div aria-live="polite" className="fp-progress">
+                {runDetail.status === 'waiting_interrupt' ? '等待你补充信息'
+                  : isRunning ? '正在处理请求…' : runDetail.status === 'completed' ? '处理完成，请核对结果'
+                  : runDetail.status === 'cancelled' ? '任务已取消' : runDetail.status === 'failed' ? '任务未完成' : runDetail.status}
+              </div>
+              <details className="fp-details"><summary>查看步骤（{liveEvents.length}）</summary>
               <Steps
                 direction="vertical"
                 size="small"
@@ -557,6 +533,7 @@ export function AssistantPage({ user, health, onInspectRun }: AssistantPageProps
                         : 'process',
                 }))}
               />
+              </details>
               {runDetail.error_code && (
                 <Alert
                   type="error"
@@ -579,7 +556,7 @@ export function AssistantPage({ user, health, onInspectRun }: AssistantPageProps
                   data-testid="interrupt-card"
                   title={
                     <Space>
-                      <Tag color="warning">等待人工补充 (interrupt)</Tag>
+                      <Tag color="warning">需要补充信息</Tag>
                       <span className="fp-mono">{runDetail.interrupt_id}</span>
                       <Tag>rev {runDetail.revision}</Tag>
                     </Space>
@@ -681,7 +658,7 @@ export function AssistantPage({ user, health, onInspectRun }: AssistantPageProps
                 <Card
                   className="fp-card"
                   size="small"
-                  title="助手结论与冲突核验"
+                  title="处理结果"
                   data-testid="run-summary-card"
                 >
                   <Typography.Paragraph style={{ fontSize: 15, marginBottom: 12 }}>
@@ -698,7 +675,7 @@ export function AssistantPage({ user, health, onInspectRun }: AssistantPageProps
                             : 'success'
                       }
                       showIcon
-                      message={`统一冲突裁决：${conflicts.decision}`}
+                      message={`日程检查：${conflicts.decision === 'ALLOW' ? '无冲突' : conflicts.decision === 'BLOCK' ? '需解决冲突' : '请留意'}`}
                       description={
                         conflicts.items.length > 0 ? (
                           <ul style={{ margin: '4px 0 0 16px', padding: 0 }}>
@@ -795,7 +772,7 @@ export function AssistantPage({ user, health, onInspectRun }: AssistantPageProps
               {actionItems.length > 0 && (
                 <Space direction="vertical" size={12} style={{ width: '100%' }}>
                   <Typography.Text strong>
-                    待逐项确认的业务操作（共 {actionItems.length} 项，每项独立确认并落库）：
+                    请分别确认以下操作（{actionItems.length} 项）
                   </Typography.Text>
                   {actionItems.map((act) => (
                     <PendingActionCard
@@ -813,7 +790,7 @@ export function AssistantPage({ user, health, onInspectRun }: AssistantPageProps
 
       {/* Manual Form Actions (created outside chat, using the exact same PendingActionCard) */}
       {manualActions.length > 0 && (
-        <Card className="fp-card" size="small" title="手填表单生成的待确认卡片（共用确认卡服务）">
+        <Card className="fp-card" size="small" title="手动填写 · 待确认">
           <Space direction="vertical" size={12} style={{ width: '100%' }}>
             {manualActions.map((act) => (
               <PendingActionCard key={act.id} action={act} />
@@ -824,7 +801,7 @@ export function AssistantPage({ user, health, onInspectRun }: AssistantPageProps
 
       {/* Manual Form & Editable Draft Drawer */}
       <Drawer
-        title="手填表单与可编辑草案（与助手共用同一确认卡服务）"
+        title="手动填写与草案"
         width={640}
         open={manualOpen}
         onClose={() => setManualOpen(false)}
@@ -856,12 +833,12 @@ export function AssistantPage({ user, health, onInspectRun }: AssistantPageProps
                   onFinish={handleManualLeaveSubmit}
                 >
                   <Row gutter={12}>
-                    <Col span={12}>
+                    <Col xs={24} sm={12}>
                       <Form.Item name="start_date" label="开始日期" rules={[{ required: true }]}>
                         <Input placeholder="YYYY-MM-DD" />
                       </Form.Item>
                     </Col>
-                    <Col span={12}>
+                    <Col xs={24} sm={12}>
                       <Form.Item name="end_date" label="结束日期" rules={[{ required: true }]}>
                         <Input placeholder="YYYY-MM-DD" />
                       </Form.Item>
@@ -905,53 +882,53 @@ export function AssistantPage({ user, health, onInspectRun }: AssistantPageProps
                   onFinish={handleManualTripSubmit}
                 >
                   <Row gutter={12}>
-                    <Col span={12}>
+                    <Col xs={24} sm={12}>
                       <Form.Item name="start_date" label="出发日期" rules={[{ required: true }]}>
                         <Input />
                       </Form.Item>
                     </Col>
-                    <Col span={12}>
+                    <Col xs={24} sm={12}>
                       <Form.Item name="end_date" label="返程日期" rules={[{ required: true }]}>
                         <Input />
                       </Form.Item>
                     </Col>
                   </Row>
                   <Row gutter={12}>
-                    <Col span={12}>
+                    <Col xs={24} sm={12}>
                       <Form.Item name="departure_city" label="出发城市" rules={[{ required: true }]}>
                         <Input />
                       </Form.Item>
                     </Col>
-                    <Col span={12}>
+                    <Col xs={24} sm={12}>
                       <Form.Item name="destination_city" label="目的城市" rules={[{ required: true }]}>
                         <Input />
                       </Form.Item>
                     </Col>
                   </Row>
                   <Row gutter={12}>
-                    <Col span={8}>
+                    <Col xs={24} sm={8}>
                       <Form.Item name="hotel_nights" label="住宿晚数">
                         <InputNumber min={0} style={{ width: '100%' }} />
                       </Form.Item>
                     </Col>
-                    <Col span={8}>
+                    <Col xs={24} sm={8}>
                       <Form.Item name="hotel_unit_price" label="每晚房价 (¥)">
                         <InputNumber min={0} style={{ width: '100%' }} />
                       </Form.Item>
                     </Col>
-                    <Col span={8}>
+                    <Col xs={24} sm={8}>
                       <Form.Item name="ticket_cost" label="往返交通 (¥)">
                         <InputNumber min={0} style={{ width: '100%' }} />
                       </Form.Item>
                     </Col>
                   </Row>
                   <Row gutter={12}>
-                    <Col span={12}>
+                    <Col xs={24} sm={12}>
                       <Form.Item name="budget_limit" label="自设预算上限 (¥)">
                         <InputNumber min={1} style={{ width: '100%' }} />
                       </Form.Item>
                     </Col>
-                    <Col span={12}>
+                    <Col xs={24} sm={12}>
                       <Form.Item name="reason" label="出差事由" rules={[{ required: true }]}>
                         <Input />
                       </Form.Item>
@@ -1016,12 +993,12 @@ export function AssistantPage({ user, health, onInspectRun }: AssistantPageProps
                     <Input />
                   </Form.Item>
                   <Row gutter={12}>
-                    <Col span={12}>
+                    <Col xs={24} sm={12}>
                       <Form.Item name="start_at" label="开始时间 (ISO+08:00)" rules={[{ required: true }]}>
                         <Input />
                       </Form.Item>
                     </Col>
-                    <Col span={12}>
+                    <Col xs={24} sm={12}>
                       <Form.Item name="end_at" label="结束时间 (ISO+08:00)" rules={[{ required: true }]}>
                         <Input />
                       </Form.Item>

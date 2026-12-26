@@ -153,7 +153,8 @@ export function PendingActionCard({ action, summary, onResolved }: PendingAction
       title={
         <Space wrap>
           <SafetyCertificateOutlined style={{ color: '#2563eb' }} />
-          <Tag color={meta.color}>{meta.title}</Tag>
+          <strong>{meta.title}</strong>
+          <details className="fp-details"><summary>编号与版本</summary>
           <Typography.Text className="fp-mono" type="secondary">
             {action.id}
           </Typography.Text>
@@ -163,13 +164,14 @@ export function PendingActionCard({ action, summary, onResolved }: PendingAction
               {action.expected_version !== null ? ` v${action.expected_version}` : ''}
             </Tag>
           )}
+          </details>
         </Space>
       }
       extra={
         <Space>
           {isPending ? (
             <Tag icon={<ClockCircleOutlined />} color={remainingSec < 90 ? 'error' : 'processing'}>
-              有效期 {minutes}:{String(seconds).padStart(2, '0')}
+              {remainingSec > 0 ? '有效期 ' + minutes + ':' + String(seconds).padStart(2, '0') : '请核对有效期'}
             </Tag>
           ) : status === 'confirmed' ? (
             <Tag icon={<CheckCircleOutlined />} color="success">
@@ -189,7 +191,7 @@ export function PendingActionCard({ action, summary, onResolved }: PendingAction
         </Typography.Paragraph>
       )}
 
-      <Descriptions size="small" column={2} bordered style={{ marginBottom: 12 }}>
+      <Descriptions size="small" column={{xs:1,sm:2}} bordered style={{ marginBottom: 12 }}>
         {snapEntries.map(([key, value]) => (
           <Descriptions.Item key={key} label={FIELD_LABELS[key] ?? key}>
             <span className="fp-num">{formatSnapshotVal(value)}</span>
@@ -216,11 +218,9 @@ export function PendingActionCard({ action, summary, onResolved }: PendingAction
         <Alert
           type="success"
           showIcon
-          message="业务事务已落库（不恢复图 / 不调用模型）"
+          message="操作成功"
           description={
-            <span className="fp-mono">
-              {JSON.stringify(result)}
-            </span>
+            <details className="fp-details"><summary>查看业务回执</summary><span className="fp-mono">{JSON.stringify(result)}</span></details>
           }
           style={{ marginBottom: 12 }}
         />
@@ -233,6 +233,7 @@ export function PendingActionCard({ action, summary, onResolved }: PendingAction
             icon={<CheckCircleOutlined />}
             loading={loading === 'confirm'}
             disabled={loading !== null}
+            title={meta.title}
             data-testid={`action-confirm-${action.id}`}
             onClick={() => handleResolve('confirm')}
           >
