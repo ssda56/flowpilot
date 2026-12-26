@@ -1,0 +1,52 @@
+[project]
+name = "flowpilot"
+version = "0.1.0"
+description = "FlowPilot v3.1"
+requires-python = ">=3.12,<3.13"
+dependencies = [
+    "fastapi",
+    "uvicorn[standard]",
+    "pydantic>=2.9",
+    "pydantic-settings",
+    "httpx",
+    "sse-starlette",
+    "python-dotenv",
+    "sqlalchemy[asyncio]>=2.0",
+    "aiomysql",
+    "pymysql",
+    "alembic",
+    "cryptography",
+    "langchain",
+    "langchain-openai",
+    "langgraph",
+    "langgraph-checkpoint-mysql[aiomysql]",
+    "mcp",
+    "redis",
+    "qdrant-client",
+    "rank-bm25",
+    "jieba",
+    "sentence-transformers",
+    "langfuse",
+]
+
+[dependency-groups]
+dev = [
+    "pytest",
+    "pytest-asyncio",
+    "ruff",
+    "playwright",
+]
+
+[tool.uv]
+package = false
+
+[tool.pytest.ini_options]
+asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "function"
+pythonpath = ["backend", "travel_mcp/src", "."]
+testpaths = ["tests"]
+
+[tool.ruff]
+target-version = "py312"
+line-length = 100
+exclude = ["local_services", "web", ".venv"]
