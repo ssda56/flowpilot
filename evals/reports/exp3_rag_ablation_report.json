@@ -1,0 +1,51 @@
+{
+  "generated_at": "2026-12-26T12:21:49.780747+00:00",
+  "embedding_model": "BAAI/bge-small-zh-v1.5",
+  "total_cases": 30,
+  "groups": [
+    {
+      "group": "BM25",
+      "mode": "bm25_only",
+      "reflection": false,
+      "total_cases": 30,
+      "recall_at_3": 0.9877,
+      "full_hit_rate": 0.9667,
+      "policy_violation_count": 0,
+      "reflection_triggers": 0,
+      "avg_latency_ms": 61.1
+    },
+    {
+      "group": "Qdrant",
+      "mode": "qdrant_only",
+      "reflection": false,
+      "total_cases": 30,
+      "recall_at_3": 1.0,
+      "full_hit_rate": 1.0,
+      "policy_violation_count": 0,
+      "reflection_triggers": 0,
+      "avg_latency_ms": 98.91
+    },
+    {
+      "group": "RRF",
+      "mode": "hybrid",
+      "reflection": false,
+      "total_cases": 30,
+      "recall_at_3": 0.9877,
+      "full_hit_rate": 0.9667,
+      "policy_violation_count": 0,
+      "reflection_triggers": 0,
+      "avg_latency_ms": 104.84
+    },
+    {
+      "group": "RRF+Reflection",
+      "mode": "hybrid",
+      "reflection": true,
+      "total_cases": 30,
+      "recall_at_3": 0.9753,
+      "full_hit_rate": 0.9667,
+      "policy_violation_count": 0,
+      "reflection_triggers": 3,
+      "avg_latency_ms": 110.82
+    }
+  ]
+}

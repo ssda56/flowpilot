@@ -1,0 +1,189 @@
+{
+  "places": {
+    "上海": [
+      {
+        "place_id": "SH_HONGQIAO_STN",
+        "name": "上海虹桥站",
+        "city": "上海",
+        "address": "上海市闵行区申贵路1500号",
+        "lat": 31.1941,
+        "lng": 121.3204,
+        "keywords": ["虹桥", "虹桥火车站", "上海虹桥站", "高铁站"]
+      },
+      {
+        "place_id": "SH_LUJIAZUI_HQ",
+        "name": "上海陆家嘴金融中心",
+        "city": "上海",
+        "address": "上海市浦东新区陆家嘴环路1000号",
+        "lat": 31.2397,
+        "lng": 121.4998,
+        "keywords": ["陆家嘴", "金融中心", "客户总部", "浦东"]
+      },
+      {
+        "place_id": "SH_ZHANGJIANG_PARK",
+        "name": "上海张江高科技园区",
+        "city": "上海",
+        "address": "上海市浦东新区科苑路88号",
+        "lat": 31.2047,
+        "lng": 121.5882,
+        "keywords": ["张江", "科技园", "研发中心"]
+      }
+    ],
+    "北京": [
+      {
+        "place_id": "BJ_SOUTH_STN",
+        "name": "北京南站",
+        "city": "北京",
+        "address": "北京市丰台区永外大街车站路12号",
+        "lat": 39.8651,
+        "lng": 116.3785,
+        "keywords": ["北京南", "北京南站", "高铁站"]
+      },
+      {
+        "place_id": "BJ_ZGC_TOWER",
+        "name": "北京中关村软件园",
+        "city": "北京",
+        "address": "北京市海淀区东北旺西路8号",
+        "lat": 40.0458,
+        "lng": 116.2981,
+        "keywords": ["中关村", "软件园", "海淀"]
+      }
+    ],
+    "深圳": [
+      {
+        "place_id": "SZ_NORTH_STN",
+        "name": "深圳北站",
+        "city": "深圳",
+        "address": "深圳市龙华区致远中路28号",
+        "lat": 22.6097,
+        "lng": 114.0295,
+        "keywords": ["深圳北", "深圳北站", "高铁站"]
+      },
+      {
+        "place_id": "SZ_NANSHAN_TECH",
+        "name": "深圳南山科技园",
+        "city": "深圳",
+        "address": "深圳市南山区科技南十二路",
+        "lat": 22.5405,
+        "lng": 113.9522,
+        "keywords": ["南山", "科技园", "高新园"]
+      }
+    ],
+    "杭州": [
+      {
+        "place_id": "HZ_EAST_STN",
+        "name": "杭州东站",
+        "city": "杭州",
+        "address": "杭州市上城区天城路1号",
+        "lat": 30.2911,
+        "lng": 120.2126,
+        "keywords": ["杭州东", "杭州东站", "高铁站"]
+      },
+      {
+        "place_id": "HZ_BINJIANG_HUB",
+        "name": "杭州滨江互联网产业园",
+        "city": "杭州",
+        "address": "杭州市滨江区网商路699号",
+        "lat": 30.1892,
+        "lng": 120.1945,
+        "keywords": ["滨江", "产业园", "网商路"]
+      }
+    ]
+  },
+  "routes": [
+    {
+      "origin_id": "SH_HONGQIAO_STN",
+      "destination_id": "SH_LUJIAZUI_HQ",
+      "mode": "transit",
+      "duration_minutes": 48,
+      "distance_km": 22.4,
+      "estimated_fare_cny": "6.00",
+      "summary": "地铁2号线直达陆家嘴站"
+    },
+    {
+      "origin_id": "SH_HONGQIAO_STN",
+      "destination_id": "SH_LUJIAZUI_HQ",
+      "mode": "driving",
+      "duration_minutes": 40,
+      "distance_km": 24.8,
+      "estimated_fare_cny": "85.00",
+      "summary": "延安高架路 -> 延安东路隧道"
+    },
+    {
+      "origin_id": "SH_HONGQIAO_STN",
+      "destination_id": "SH_ZHANGJIANG_PARK",
+      "mode": "transit",
+      "duration_minutes": 62,
+      "distance_km": 31.5,
+      "estimated_fare_cny": "7.00",
+      "summary": "地铁2号线至张江高科站"
+    },
+    {
+      "origin_id": "BJ_SOUTH_STN",
+      "destination_id": "BJ_ZGC_TOWER",
+      "mode": "driving",
+      "duration_minutes": 52,
+      "distance_km": 28.6,
+      "estimated_fare_cny": "95.00",
+      "summary": "西二环 -> 京新高速"
+    },
+    {
+      "origin_id": "SZ_NORTH_STN",
+      "destination_id": "SZ_NANSHAN_TECH",
+      "mode": "transit",
+      "duration_minutes": 38,
+      "distance_km": 17.2,
+      "estimated_fare_cny": "5.00",
+      "summary": "地铁5号线换乘1号线高新园站"
+    },
+    {
+      "origin_id": "HZ_EAST_STN",
+      "destination_id": "HZ_BINJIANG_HUB",
+      "mode": "driving",
+      "duration_minutes": 28,
+      "distance_km": 14.5,
+      "estimated_fare_cny": "48.00",
+      "summary": "秋石高架路 -> 西兴大桥"
+    }
+  ],
+  "weather": {
+    "上海": {
+      "2027-03-10": {
+        "condition": "多云转小雨",
+        "temp_min_c": 10.0,
+        "temp_max_c": 17.5,
+        "advisory": "午后有小雨，建议携带雨具并预留市内交通缓冲"
+      },
+      "2027-03-11": {
+        "condition": "晴",
+        "temp_min_c": 9.0,
+        "temp_max_c": 19.0,
+        "advisory": "天气晴朗，适宜出行"
+      }
+    },
+    "北京": {
+      "2027-03-10": {
+        "condition": "晴间多云",
+        "temp_min_c": 2.0,
+        "temp_max_c": 14.0,
+        "advisory": "早晚温差较大，注意保暖"
+      }
+    },
+    "深圳": {
+      "2027-03-10": {
+        "condition": "阵雨",
+        "temp_min_c": 18.0,
+        "temp_max_c": 25.0,
+        "advisory": "有短时阵雨，建议携带折叠伞"
+      }
+    },
+    "杭州": {
+      "2027-03-10": {
+        "condition": "阴",
+        "temp_min_c": 11.0,
+        "temp_max_c": 16.5,
+        "advisory": "体感微凉，适宜市内通勤"
+      }
+    }
+  }
+}

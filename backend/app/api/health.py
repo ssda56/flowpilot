@@ -15,5 +15,7 @@ async def health(request: Request) -> dict[str, Any]:
     return await collect_health_report(
         db_engine=getattr(request.app.state, "db_engine", None),
         checkpoint_manager=getattr(request.app.state, "checkpoint_manager", None),
+        session_factory=getattr(request.app.state, "session_factory", None),
+        travel_mcp_gateway=getattr(request.app.state, "travel_mcp_gateway", None),
         app_settings=getattr(request.app.state, "settings", settings),
     )

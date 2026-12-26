@@ -1,0 +1,18 @@
+{
+  "generated_at": "2026-12-26T12:10:22.220374+00:00",
+  "mode": "replay",
+  "latency_ms": {
+    "direct_adapter_p50": 0.0,
+    "mcp_cold_connect": 1695.59,
+    "mcp_stdio_warm_p50": 4.03,
+    "mcp_redis_cached_p50": 0.89,
+    "cli_oneshot_total": 3940.36,
+    "fault_reconnect_total": 1660.68
+  },
+  "checks": {
+    "cli_reuse_passed": true,
+    "fault_drop_recovered": true,
+    "unregistered_tool_rejected": true,
+    "missing_output_schema_rejected": true
+  }
+}
