@@ -116,7 +116,7 @@ flowpilot/
 | **Env & Skeleton** | 云 MySQL 8.4 四库隔离、`uv` 依赖锁定、`AIOMySQLSaver` 探针、本地 Redis/Qdrant、`bge-small-zh-v1.5` 离线缓存、前后端与 MCP 骨架 | 已完成（`ruff` / `pytest` / `vite build` / 5 项环境自检全通过） |
 | **M0 数据与鉴权** | 全量表迁移（含 `runs.active_slot` / `CHECK` 约束）、`AIOMySQLSaver` 重启恢复、Seed 模拟数据、Session/Cookie/CSRF/RBAC、分项 `/api/health` | 已完成（`ruff` + 12 项 M0 集成/约束/恢复测试全通过） |
 | **M1 领域与事务引擎** | 多角色与管辖迁移、`ConflictService`、纯计算模块、严格行锁顺序事务引擎、§2.7 阻塞与退出、业务 REST API | 已完成（`ruff` + 22 项单元/契约/并发测试全通过） |
-| **M2 MCP / Redis / RAG** | `travel_mcp` + CLI、Redis 缓存限流、Qdrant + BM25 + RRF + 反思补搜、实验二 & 实验三 | 规划中 |
+| **M2 MCP / Redis / RAG** | `travel_mcp` stdio 服务与独立 CLI、MCP 重连网关、Redis 缓存与原子限流降级、Qdrant + BM25 + RRF + 反思补搜、实验二（[报告](evals/reports/exp2_mcp_report.md)）& 实验三（[报告](evals/reports/exp3_rag_ablation_report.md)） | 已完成（`ruff` + 32 项全量测试通过） |
 | **M3 双 Agent & LangGraph** | Model Gateway、LangChain Tools、固定工作流、`interrupt()` 恢复、SSE、Langfuse 脱敏导出 | 规划中 |
 | **M4–M5 工作台与验收** | 五大前端工作台、T01–T45 全量回归、真实密钥联调与实验一（36 例 Single vs Delegated）报告 | 规划中 |
 
