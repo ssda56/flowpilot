@@ -2,32 +2,63 @@
 
 # FlowPilot v3.1
 
-**面向可控生产的智能办公 OA 工作台（AI 应用工程作品集）**
+**面向可控生产的智能办公 OA 工作台 · AI 应用工程实习作品集**
 
+[![CI](https://github.com/ssda56/flowpilot/actions/workflows/ci.yml/badge.svg)](https://github.com/ssda56/flowpilot/actions/workflows/ci.yml)
 [![Python 3.12](https://img.shields.io/badge/Python-3.12-3776AB?logo=python&logoColor=white)](https://www.python.org/)
 [![FastAPI](https://img.shields.io/badge/FastAPI-0.168-009688?logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com/)
 [![LangGraph](https://img.shields.io/badge/LangGraph-1.3-1C3C3C?logo=langchain&logoColor=white)](https://langchain-ai.github.io/langgraph/)
 [![MCP](https://img.shields.io/badge/MCP-stdio%20Server-6B4FBB)](https://modelcontextprotocol.io/)
 [![MySQL 8.4](https://img.shields.io/badge/MySQL-8.4-4479A1?logo=mysql&logoColor=white)](https://www.mysql.com/)
-[![Redis](https://img.shields.io/badge/Redis-Cache%20%26%20RateLimit-DC382D?logo=redis&logoColor=white)](https://redis.io/)
-[![Qdrant](https://img.shields.io/badge/Qdrant-Hybrid%20RAG-243B55)](https://qdrant.tech/)
-[![React 18 + Ant Design](https://img.shields.io/badge/React%2018-Ant%20Design%205-1677FF?logo=react&logoColor=white)](https://ant.design/)
+[![Redis](https://img.shields.io/badge/Redis-8.12-DC382D?logo=redis&logoColor=white)](https://redis.io/)
+[![Qdrant](https://img.shields.io/badge/Qdrant-1.21-243B55)](https://qdrant.tech/)
+[![React 18 + Ant Design 5](https://img.shields.io/badge/React%2018-Ant%20Design%205-1677FF?logo=react&logoColor=white)](https://ant.design/)
 
 *用自然语言办理年假审批、多人会议协调与差旅规划——先给出有据可查的方案，再由有权限的人逐项确认执行。*
+
+[界面预览](#界面预览) · [核心亮点](#核心工程亮点一览) · [系统架构](#系统架构) · [量化实验](#三大实测实验与求职证据直达) · [90s 演示](docs/DEMO_SCRIPT_90S.md) · [快速启动](#快速开始)
 
 </div>
 
 ---
 
-## 核心工程主线
+## 界面预览
 
-FlowPilot 围绕一次完整的**“查差旅制度 → 核对市内行程与日程冲突 → 逐项确认提交申请”**，重点验证 AI 应用落地中最容易失控的三件事：
+> 以下均为本仓库前端（React 18 + TypeScript + Ant Design 5）与后端联调的真实运行截图，顶栏始终透明标注当前运行模式（`Mock / Replay / Live`）。
 
-| 核心能力 | 解决的问题 | 工程实现 |
+<table>
+  <tr>
+    <td width="50%">
+      <img src="docs/assets/01-login.png" alt="登录与演示账号切换" />
+      <p align="center"><b>1. 认证与快捷角色切换</b><br/><sub>HttpOnly Cookie + CSRF 防护、前端零硬编码密码、实时系统健康与数据模式徽章</sub></p>
+    </td>
+    <td width="50%">
+      <img src="docs/assets/02-assistant.png" alt="办公助手与实时进度" />
+      <p align="center"><b>2. 办公助手与 SSE 实时进度</b><br/><sub>自然语言入口、快捷场景、手动表单兜底与独立逐项确认卡流转</sub></p>
+    </td>
+  </tr>
+  <tr>
+    <td width="50%">
+      <img src="docs/assets/03-calendar.png" alt="日历周视图与共同空档" />
+      <p align="center"><b>3. 日历周视图与多人忙闲交集</b><br/><sub>确定性 15 分钟步长空档计算（避开午休/假期/差旅）、他人日历匿名忙闲隐私保护</sub></p>
+    </td>
+    <td width="50%">
+      <img src="docs/assets/04-traces.png" alt="执行记录与双 Agent MCP 调用明细" />
+      <p align="center"><b>4. 执行记录与双 Agent / MCP 调用树</b><br/><sub><code>office</code> / <code>travel</code> 委派链路、固定路由、预算消耗、MCP 耗时与节点事件流</sub></p>
+    </td>
+  </tr>
+</table>
+
+---
+
+## 核心工程亮点一览
+
+| 工程维度 | 解决的真实痛点 | 关键指标与验证结果 |
 |---|---|---|
-| **1. 可追溯 RAG + 反思补搜** | 制度问答幻觉、条款过期、多条件漏召回 | `BAAI/bge-small-zh-v1.5` + Qdrant 语义召回与 jieba BM25 关键词召回经 RRF 融合，回查 MySQL 原文核验可见性与有效期；证据不足时定向改写补搜 1 次，强制限额仍由规则表校验 |
-| **2. 受约束双 Agent + 独立 Travel MCP** | 自由 ReAct 死循环、越权调工具、工具难复用 | `Office Agent` + `Travel Agent` 运行在 LangGraph 固定路由白名单与严格预算内；外部地理/路线/天气封装为独立 stdio `Travel MCP Server`（高德 + OpenWeather + 固定回放），供 Web API 与独立 CLI 复用 |
-| **3. 强一致事务与幂等确认** | 重试重复扣额度、并发冲突、模型绕过权限写库 | 严格分离“补问中断（`interrupt()`）”与“业务写入确认（`pending_actions` 快照 + `Idempotency-Key`）”；事务内严禁任何外部 I/O，按固定主键顺序加 InnoDB 行锁，MySQL 8.4 生成列唯一索引约束每线程单活跃运行 |
+| **1. 可追溯混合 RAG + 反思补搜** | 制度问答幻觉、条款过期、多条件漏召回 | `BAAI/bge-small-zh-v1.5`(512 维) + Qdrant 与 jieba BM25 经 RRF 融合回查 MySQL 原文；30 例消融测试越权/过期违规 **`0`**，Recall@3 **`97.53%–100%`** |
+| **2. 受约束双 Agent + 独立 MCP** | 自由 ReAct 失控、越权调工具、工具难复用 | LangGraph 固定路由白名单 + 硬预算（Office≤2 / Travel≤5 / MCP≤8 / 60s）；独立 stdio `Travel MCP` 热调用 P50 **`4.03 ms`**、Redis 命中 **`0.89 ms`**，非差旅误派 **`0`** |
+| **3. 强一致事务与幂等确认** | 重试重复扣额度、并发死锁、模型绕权写库 | 严格 6 级主键升序 InnoDB 行锁、`runs.active_slot` 生成列单线程约束、10 并发同键幂等 & 异内容 `409` 全通过，事务内零外部 I/O |
+| **4. 完整测试与工程化闭环** | AI Demo 难验证、难复现、无降级兜底 | **T01–T45 完整验收矩阵** + **46 项自动化测试**（含 3 项 Playwright 端到端）+ Redis/Qdrant/Langfuse 故障显式降级 + GitHub Actions CI |
 
 ---
 
@@ -35,131 +66,122 @@ FlowPilot 围绕一次完整的**“查差旅制度 → 核对市内行程与日
 
 ```mermaid
 flowchart LR
-    UI[React + Ant Design 工作台] --> API[FastAPI 鉴权 / CSRF / SSE]
+    UI[React 18 + Ant Design 5 工作台] --> API[FastAPI 鉴权 / CSRF / SSE]
     API --> G[LangGraph 固定路由工作流]
     G --> O[Office Agent]
     G --> T[Travel Agent]
-    O --> L[LangChain 只读工具]
+    O --> L[LangChain 7 个只读工具]
     L --> B[业务查询与制度 RAG]
     B --> SQL[(MySQL 8.4 业务库)]
-    B --> K[Qdrant + BM25 + RRF]
-    T --> C[MCP Client 网关]
+    B --> K[Qdrant + jieba BM25 + RRF]
+    T --> C[MCP Client 重连网关]
     C --> S[Travel MCP Server / stdio]
     S --> X[高德地图 & OpenWeather / Replay]
-    C --> R[(Redis 缓存 & 限流)]
+    C --> R[(Redis 缓存 & 原子限流)]
     O --> M[Model Gateway / DeepSeek · Qwen · Mock]
     T --> M
     M --> R
-    API --> E[单项确认与行锁事务服务]
+    API --> E[单项确认与行锁事务引擎]
     E --> SQL
     G -. 脱敏异步导出 .-> F[Langfuse]
     G --> CP[(MySQL 8.4 检查点库)]
 ```
 
-> **设计隔离原则**：Redis、Qdrant、Langfuse 与模型层均**不参与**审批写入事务；业务余额、日历占用、审批状态与幂等回执全部以 MySQL 8.4 事务为唯一事实来源。
+### 关键架构设计：两种人工交互严格分离
+
+| 交互类型 | 触发场景 | 实现机制 | 副作用与边界 |
+|---|---|---|---|
+| **信息补充中断** | 缺字段、地点消歧、选择候选会议时段 | LangGraph `interrupt()` + `AIOMySQLSaver` 检查点持久化，经 `POST /api/runs/{id}/resume`（`run_resumes` 去重）恢复 | 恢复节点**禁止写业务库**，仅校验输入并沿原线程继续推理 |
+| **业务写入确认** | 提交/撤回申请、两级审批、创建/改期/取消会议 | 服务端持久化 `pending_actions` 快照（10 分钟有效期），图保存动作 ID 后即结束；用户逐卡调用 `POST /api/actions/{id}/resolve` | 携带 `Idempotency-Key` + `X-CSRF-Token` 走严格行锁事务，**不恢复图、不调模型**；手填表单共用同一路径 |
+
+> **隔离原则**：Redis、Qdrant、Langfuse 与大模型均**不参与**审批写入事务；业务余额、日历占用、审批状态与幂等回执全部以 MySQL 8.4 事务为唯一事实来源。
 
 ---
 
-## 三个端到端业务场景
+## 三大实测实验与求职证据直达
 
-1. **请年假并协调冲突会议**（`leave_with_meetings`）
-   - 并行核查年假余额/工作日历、本人冲突会议与适用制度；分别生成年假提交、改期自有会议、向他人发起改期请求三张独立确认卡。支持局部失败重算而不重复预占额度。
-2. **差旅规划、预算核算与到会约束**（`trip`）
-   - 本地冲突/制度查询与 `Travel Agent`（经 Travel MCP 查地点消歧、市内路线时长与天气）并行汇合；服务端使用 `Decimal(12,2)` 复算费用与补贴，到站时间变化时自动撤销过期结论并标红迟到风险。
-3. **多人忙闲交集与会议创建**（`meeting`）
-   - 聚合已排会议、已批年假与差旅硬占用（不暴露他人隐私详情），排除午休后求共同空档；确认写入时事务内二次复查，防止并发撞期。
+| 维度 | 报告 / 文档入口 | 核心实测结论（严格区分离线基线与真实联调） |
+|---|---|---|
+| **实验一 · 单/双 Agent 收益对照** | [exp1_agent_mode_report.md](evals/reports/exp1_agent_mode_report.md) | 36 条人工标注用例 × 2 模式 = 72 次运行（`mock+replay` 离线基线，真实模型待联调）：`delegated` 在预标外部工具与组合任务上工具选择有效率显著优于 `single`，非差旅误派 = **`0`**，附真实失败/降级案例复盘 |
+| **实验二 · Travel MCP 工程验证** | [exp2_mcp_report.md](evals/reports/exp2_mcp_report.md) | 进程内直调 vs stdio 冷/热调用（`4.03 ms`）vs Redis 命中（`0.89 ms`）；独立 CLI 零 OA DB 复用、断连重连（`generation` 递增）与 Schema 漂移拒绝全通过 |
+| **实验三 · 混合 RAG 四组消融** | [exp3_rag_ablation_report.md](evals/reports/exp3_rag_ablation_report.md) | 30 例制度问答 BM25 / Qdrant(512 维) / RRF / RRF+反思补搜 4 组对照，权限与有效期违规 **`0`**，Recall@3 `97.53%–100%` |
+| **T01–T45 完整验收矩阵** | [docs/ACCEPTANCE_MATRIX.md](docs/ACCEPTANCE_MATRIX.md) | 45 条业务、并发、10 并发幂等、检查点恢复、安全与降级约束逐条映射到可执行测试函数 |
+| **90 秒面试演示分镜** | [docs/DEMO_SCRIPT_90S.md](docs/DEMO_SCRIPT_90S.md) | 完整 0–90 秒面试录屏/现场演示脚本、5 个演示账号职责与启动命令 |
 
 ---
 
-## 技术栈
+## 里程碑交付状态
+
+| 里程碑 | 核心内容 | 状态 |
+|---|---|---|
+| **M0 数据与鉴权** | MySQL 8.4 全量迁移（`runs.active_slot` / `CHECK`）、`AIOMySQLSaver` 恢复、Seed 数据、Cookie/CSRF/RBAC、分项 `/api/health` | 已完成 |
+| **M1 领域与事务引擎** | 多角色 `hr_scopes`、`ConflictService`、纯计算函数、6 级行锁事务与幂等回执、§2.7 审批阻塞/退出、OA REST API | 已完成 |
+| **M2 MCP / Redis / RAG** | `travel_mcp` stdio 服务与独立 CLI、Redis 缓存与原子限流降级、Qdrant + BM25 + RRF + 反思补搜、实验二/三报告 | 已完成 |
+| **M3 双 Agent & LangGraph** | Model Gateway 与硬预算、7 个 LangChain 只读工具、双 Agent 固定路由与 `interrupt()` 恢复、SSE、Langfuse 脱敏导出 | 已完成 |
+| **M4 前端工作台** | React 18 + Ant Design 5 重构版工作台（5 大核心页面 + 代码分割）、Playwright 三大场景端到端测试 | 已完成 |
+| **M5 评测与作品集收口** | 实验一 36 例对照评测、T01–T45 验收矩阵与补齐测试、GitHub Actions CI、90 秒演示脚本 | 已完成（真实外部密钥联调按需开启） |
+
+---
+
+<details>
+<summary><b>展开查看：完整技术栈与仓库结构</b></summary>
+
+### 技术栈总览
 
 | 层次 | 选型 | 用途 |
 |---|---|---|
-| 前端工作台 | React 18、TypeScript、Vite 6、Ant Design 5 | 对话与确认卡、我的申请、会议周视图、审批待办、执行详情 |
-| 后端服务 | Python 3.12、FastAPI、Pydantic v2、HTTPX、SSE | 异步 API、契约校验、进度流与断线快照恢复 |
-| Agent 与编排 | LangChain、LangGraph、`AIOMySQLSaver` | 统一只读工具封装、固定路由、并行分支与中断恢复 |
-| 大模型接入 | Model Gateway（DeepSeek / Qwen / Mock） | 预算计数、结构化输出校验与离线可复现测试 |
+| 前端工作台 | React 18、TypeScript、Vite 6、Ant Design 5 | 办公助手、我的申请、日历周视图、审批与待办、执行记录 |
+| 后端服务 | Python 3.12、FastAPI、Pydantic v2、HTTPX、SSE | 异步 API、契约校验、实时进度流与断线恢复 |
+| Agent 与编排 | LangChain、LangGraph、`AIOMySQLSaver` | 7 个只读工具安全封装、固定路由、并行分支与中断恢复 |
+| 大模型接入 | Model Gateway（DeepSeek / Qwen / Mock） | 预算计数、1 次格式修复、认证失败不静默切 Mock |
 | 外部工具协议 | MCP Python SDK（stdio）、高德 API、OpenWeather | 独立 `travel_mcp` 服务包 + 独立 `tools/travel_cli` 客户端 |
-| 混合检索 | `BAAI/bge-small-zh-v1.5`、Qdrant、jieba、BM25、RRF | 双路召回、MySQL 原文回查、反思补搜与原子版本发布 |
-| 数据与缓存 | MySQL 8.4、SQLAlchemy 2、`aiomysql`、Alembic、Redis | 业务事务与行锁、检查点独立库、外部结果缓存与限流降级 |
-| 追踪与质量 | Langfuse、pytest、Playwright、Ruff、Docker Compose | 脱敏调用树、T01–T45 验收矩阵与三类量化对照实验 |
+| 混合检索 | `BAAI/bge-small-zh-v1.5`、Qdrant、jieba、BM25、RRF | 双路召回、MySQL 原文核验、1 次反思补搜与原子版本发布 |
+| 数据与缓存 | MySQL 8.4、SQLAlchemy 2、`aiomysql`、Alembic、Redis | 行锁事务、检查点独立库、外部结果缓存与原子限流降级 |
+| 追踪与质量 | Langfuse、pytest、Playwright、Ruff、GitHub Actions | 脱敏异步导出、T01–T45 验收与离线 CI 门禁 |
 
----
-
-## 仓库结构
+### 仓库目录
 
 ```text
 flowpilot/
   AGENTS.md                  # 架构红线、开发规范与里程碑约定
   compose.yaml               # Docker Compose 交付编排（Web / API / MySQL / Redis / Qdrant）
-  pyproject.toml / uv.lock   # Python 3.12 依赖锁定与 Ruff / Pytest 配置
+  .github/workflows/ci.yml   # 无密钥离线 CI（Ruff + Pytest + Vite Build）
   backend/
     app/                     # api, agents, workflows, domain, prompts, services, integrations, retrieval, infrastructure, db
-    migrations/              # Alembic 数据库迁移（含 MySQL 8.4 active_slot 生成列与 CHECK 约束）
-    scripts/                 # 制度索引构建/发布/回滚、模拟数据初始化
+    migrations/              # Alembic 迁移（含 MySQL 8.4 active_slot 生成列与 CHECK 约束）
+    scripts/                 # seed_data.py, policy_index.py（索引构建/发布/回滚）
   travel_mcp/                # 独立 Travel MCP Server 包（stdio + replay / live 适配器）
   tools/travel_cli/          # 独立 MCP CLI 客户端（零 OA 数据库依赖）
-  fixtures/                  # 模拟账号、制度文本、工作日历与出行回放数据
-  web/                       # React + TypeScript + Ant Design 五大工作台
-  tests/                     # unit / contract / concurrency / recovery / e2e（覆盖 T01–T45）
-  evals/                     # 实验一（单/双 Agent）、实验二（MCP）、实验三（RAG 消融）
-  docs/                      # ENV_SETUP.md 及契约/演示文档
+  fixtures/                  # 模拟账号、制度文本、2027 工作日历与出行回放数据
+  web/                       # React 18 + TypeScript + Ant Design 5 工作台
+  tests/                     # unit / contract / concurrency / recovery / e2e（T01–T45）
+  evals/                     # 实验一（单/双 Agent）、实验二（MCP）、实验三（RAG 消融）脚本与报告
+  docs/                      # ENV_SETUP.md, ACCEPTANCE_MATRIX.md, DEMO_SCRIPT_90S.md, assets/
   scripts/                   # check_env.py 及本地便携服务启停脚本
 ```
 
----
-
-## 开发进度与评测计划
-
-| 里程碑 | 内容 | 状态 |
-|---|---|---|
-| **Env & Skeleton** | 云 MySQL 8.4 四库隔离、`uv` 依赖锁定、`AIOMySQLSaver` 探针、本地 Redis/Qdrant、`bge-small-zh-v1.5` 离线缓存、前后端与 MCP 骨架 | 已完成（`ruff` / `pytest` / `vite build` / 5 项环境自检全通过） |
-| **M0 数据与鉴权** | 全量表迁移（含 `runs.active_slot` / `CHECK` 约束）、`AIOMySQLSaver` 重启恢复、Seed 模拟数据、Session/Cookie/CSRF/RBAC、分项 `/api/health` | 已完成（`ruff` + 12 项 M0 集成/约束/恢复测试全通过） |
-| **M1 领域与事务引擎** | 多角色与管辖迁移、`ConflictService`、纯计算模块、严格行锁顺序事务引擎、§2.7 阻塞与退出、业务 REST API | 已完成（`ruff` + 22 项单元/契约/并发测试全通过） |
-| **M2 MCP / Redis / RAG** | `travel_mcp` stdio 服务与独立 CLI、MCP 重连网关、Redis 缓存与原子限流降级、Qdrant + BM25 + RRF + 反思补搜、实验二（[报告](evals/reports/exp2_mcp_report.md)）& 实验三（[报告](evals/reports/exp3_rag_ablation_report.md)） | 已完成（`ruff` + 32 项全量测试通过） |
-| **M3 双 Agent & LangGraph** | Model Gateway 与硬预算控制、7 个 LangChain 只读工具、Office/Travel 双 Agent（`delegated`/`single`）、固定工作流与 `interrupt()` 恢复、SSE、Langfuse 脱敏导出 | 已完成（`ruff` + 39 项全量测试通过） |
-| **M4 前端工作台** | React 18 + Ant Design 5 认证壳、五大企业级工作台页面、SSE 进度与逐项确认卡、Playwright 三大场景端到端测试 | 已完成（`vite build` + `ruff` + 3 项 Playwright E2E + 39 项后端全通过） |
-| **M5 全量回归与评测** | 实验一 36 例单/双 Agent 对照（[报告](evals/reports/exp1_agent_mode_report.md)）、T01–T45 完整映射与补齐测试（[矩阵](docs/ACCEPTANCE_MATRIX.md)）、GitHub Actions CI（[配置](.github/workflows/ci.yml)）、90 秒演示脚本（[分镜](docs/DEMO_SCRIPT_90S.md)） | 已完成（46 项自动化测试 + 3 项 E2E + 三大离线实验报告全齐备；真实外部密钥联调按需开启） |
-
-### 作品集实测证据直达
-
-| 维度 | 报告 / 证据入口 | 核心亮点 |
-|---|---|---|
-| **实验一 · 单/双 Agent 收益** | [evals/reports/exp1_agent_mode_report.md](evals/reports/exp1_agent_mode_report.md) | 36 条标注用例 × 2 模式 = 72 次离线基线对照，非差旅误派 = `0`，含真实失败/降级案例复盘（明确标注真实模型待联调） |
-| **实验二 · Travel MCP 工程验证** | [evals/reports/exp2_mcp_report.md](evals/reports/exp2_mcp_report.md) | stdio 热调用 P50 `4.03 ms`、Redis 命中 `0.89 ms`，零 OA DB 独立 CLI 复用、断连重连与 Schema 漂移拒绝全通过 |
-| **实验三 · 混合 RAG 四组消融** | [evals/reports/exp3_rag_ablation_report.md](evals/reports/exp3_rag_ablation_report.md) | 30 例制度问答 BM25 / Qdrant(512 维) / RRF / RRF+反思补搜对照，越权/过期违规 `0` |
-| **T01–T45 验收矩阵** | [docs/ACCEPTANCE_MATRIX.md](docs/ACCEPTANCE_MATRIX.md) | 45 条业务、并发、幂等、恢复与安全约束逐条映射到可执行测试函数 |
-| **90 秒面试演示分镜** | [docs/DEMO_SCRIPT_90S.md](docs/DEMO_SCRIPT_90S.md) | 演示账号、启动命令与 0–90 秒完整演示路径 |
-
-> 本仓库严格区分**已验证实现**、**固定回放模式**与**规划中模块**，所有公开文档与配置均已脱敏，不含任何真实密钥或私有主机信息。
+</details>
 
 ---
 
 ## 快速开始
 
-### 1. 配置环境变量
-
 ```powershell
+# 1. 复制环境变量模板（默认 LLM_PROVIDER=mock、TRAVEL_MODE=replay 即可完整离线体验）
 Copy-Item .env.example .env
-# 按需填写 .env 中的 MySQL / Redis / Qdrant 配置；默认 LLM_PROVIDER=mock、TRAVEL_MODE=replay 即可离线运行
-```
 
-### 2. 环境自检与本地开发
-
-```powershell
-# 启动本地便携 Redis (6379) & Qdrant (6333)（或使用 docker compose up）
+# 2. 启动本地 Redis (6379) & Qdrant (6333) 并执行 5 项环境自检（或使用 docker compose up）
 .\scripts\start-local-services.ps1
-
-# 校验 MySQL 8.4 / AIOMySQLSaver / Redis / Qdrant / 本地中文向量模型
 uv run python scripts/check_env.py
 
-# 代码检查与单元测试
-uv run ruff check .
-uv run pytest
+# 3. 数据库迁移、导入模拟数据并发布制度双路索引
+uv run alembic -c backend/alembic.ini upgrade head
+uv run python -m backend.scripts.seed_data
+uv run python -m backend.scripts.policy_index publish
 
-# 启动后端 (http://127.0.0.1:8000) 与前端 (http://127.0.0.1:5173)
+# 4. 启动后端 (http://127.0.0.1:8000) 与前端 (http://127.0.0.1:5173)
 uv run uvicorn backend.app.main:app --reload --port 8000
 cd web && npm install && npm run dev
 ```
 
-更多环境细节见 [docs/ENV_SETUP.md](docs/ENV_SETUP.md)，工程约束与开发规范见 [AGENTS.md](AGENTS.md)。
+更多环境配置与踩坑记录见 [docs/ENV_SETUP.md](docs/ENV_SETUP.md)，架构约束与开发规范见 [AGENTS.md](AGENTS.md)。
