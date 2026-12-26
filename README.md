@@ -119,7 +119,17 @@ flowpilot/
 | **M2 MCP / Redis / RAG** | `travel_mcp` stdio 服务与独立 CLI、MCP 重连网关、Redis 缓存与原子限流降级、Qdrant + BM25 + RRF + 反思补搜、实验二（[报告](evals/reports/exp2_mcp_report.md)）& 实验三（[报告](evals/reports/exp3_rag_ablation_report.md)） | 已完成（`ruff` + 32 项全量测试通过） |
 | **M3 双 Agent & LangGraph** | Model Gateway 与硬预算控制、7 个 LangChain 只读工具、Office/Travel 双 Agent（`delegated`/`single`）、固定工作流与 `interrupt()` 恢复、SSE、Langfuse 脱敏导出 | 已完成（`ruff` + 39 项全量测试通过） |
 | **M4 前端工作台** | React 18 + Ant Design 5 认证壳、五大企业级工作台页面、SSE 进度与逐项确认卡、Playwright 三大场景端到端测试 | 已完成（`vite build` + `ruff` + 3 项 Playwright E2E + 39 项后端全通过） |
-| **M5 全量回归与评测** | T01–T45 全量回归、真实密钥联调（DeepSeek/高德/OpenWeather/Langfuse）、实验一（36 例 Single vs Delegated）报告与演示脚本 | 规划中 |
+| **M5 全量回归与评测** | 实验一 36 例单/双 Agent 对照（[报告](evals/reports/exp1_agent_mode_report.md)）、T01–T45 完整映射与补齐测试（[矩阵](docs/ACCEPTANCE_MATRIX.md)）、GitHub Actions CI（[配置](.github/workflows/ci.yml)）、90 秒演示脚本（[分镜](docs/DEMO_SCRIPT_90S.md)） | 已完成（46 项自动化测试 + 3 项 E2E + 三大离线实验报告全齐备；真实外部密钥联调按需开启） |
+
+### 作品集实测证据直达
+
+| 维度 | 报告 / 证据入口 | 核心亮点 |
+|---|---|---|
+| **实验一 · 单/双 Agent 收益** | [evals/reports/exp1_agent_mode_report.md](evals/reports/exp1_agent_mode_report.md) | 36 条标注用例 × 2 模式 = 72 次离线基线对照，非差旅误派 = `0`，含真实失败/降级案例复盘（明确标注真实模型待联调） |
+| **实验二 · Travel MCP 工程验证** | [evals/reports/exp2_mcp_report.md](evals/reports/exp2_mcp_report.md) | stdio 热调用 P50 `4.03 ms`、Redis 命中 `0.89 ms`，零 OA DB 独立 CLI 复用、断连重连与 Schema 漂移拒绝全通过 |
+| **实验三 · 混合 RAG 四组消融** | [evals/reports/exp3_rag_ablation_report.md](evals/reports/exp3_rag_ablation_report.md) | 30 例制度问答 BM25 / Qdrant(512 维) / RRF / RRF+反思补搜对照，越权/过期违规 `0` |
+| **T01–T45 验收矩阵** | [docs/ACCEPTANCE_MATRIX.md](docs/ACCEPTANCE_MATRIX.md) | 45 条业务、并发、幂等、恢复与安全约束逐条映射到可执行测试函数 |
+| **90 秒面试演示分镜** | [docs/DEMO_SCRIPT_90S.md](docs/DEMO_SCRIPT_90S.md) | 演示账号、启动命令与 0–90 秒完整演示路径 |
 
 > 本仓库严格区分**已验证实现**、**固定回放模式**与**规划中模块**，所有公开文档与配置均已脱敏，不含任何真实密钥或私有主机信息。
 
@@ -152,4 +162,4 @@ uv run uvicorn backend.app.main:app --reload --port 8000
 cd web && npm install && npm run dev
 ```
 
-更多环境细节见 [docs/ENV_SETUP.md](file:///d:/new/flowpilot/docs/ENV_SETUP.md)，工程约束与开发规范见 [AGENTS.md](file:///d:/new/flowpilot/AGENTS.md)。
+更多环境细节见 [docs/ENV_SETUP.md](docs/ENV_SETUP.md)，工程约束与开发规范见 [AGENTS.md](AGENTS.md)。
