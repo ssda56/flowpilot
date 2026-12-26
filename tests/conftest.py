@@ -9,16 +9,40 @@ import pytest
 import pytest_asyncio
 from alembic import command
 from alembic.config import Config
-from sqlalchemy import text
+from sqlalchemy import func, select, text
 from sqlalchemy.ext.asyncio import AsyncEngine, AsyncSession, async_sessionmaker
 
 from backend.app.config import settings
 from backend.app.db.base import Base
 from backend.app.db.checkpoints import CheckpointManager
 from backend.app.db.engine import create_async_db_engine, create_session_factory
+from backend.app.db.models import WorkCalendar
 from backend.scripts.seed_data import seed_database
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
+
+# Mutable business tables reset between seeded tests (preserving static 365-day work_calendar).
+_MUTABLE_TABLES: tuple[str, ...] = (
+    "call_traces",
+    "audit_logs",
+    "pending_actions",
+    "run_events",
+    "run_resumes",
+    "runs",
+    "threads",
+    "drafts",
+    "reschedule_requests",
+    "meeting_participants",
+    "meetings",
+    "request_approvals",
+    "requests",
+    "user_sessions",
+    "policy_index_versions",
+    "leave_balances",
+    "hr_scopes",
+    "user_roles",
+    "calendar_locks",
+)
 
 
 def assert_safe_test_db(url: str) -> str:
@@ -61,8 +85,8 @@ async def test_engine(migrated_test_db: None) -> AsyncIterator[AsyncEngine]:
     assert_safe_test_db(settings.test_mysql_url)
     engine = create_async_db_engine(
         settings.test_mysql_url,
-        pool_size=2,
-        max_overflow=2,
+        pool_size=5,
+        max_overflow=5,
     )
     try:
         yield engine
@@ -77,7 +101,7 @@ def test_session_factory(test_engine: AsyncEngine) -> async_sessionmaker[AsyncSe
 
 @pytest_asyncio.fixture
 async def clean_test_db(test_engine: AsyncEngine) -> AsyncIterator[None]:
-    """Truncate all ORM tables in `flowpilot_test` before each DB test."""
+    """Full truncate of all ORM tables in `flowpilot_test` (used by seed idempotency test)."""
     assert_safe_test_db(settings.test_mysql_url)
     table_names = [t.name for t in reversed(Base.metadata.sorted_tables)]
     async with test_engine.begin() as conn:
@@ -90,11 +114,20 @@ async def clean_test_db(test_engine: AsyncEngine) -> AsyncIterator[None]:
 
 @pytest_asyncio.fixture
 async def seeded_test_db(
-    clean_test_db: None,
+    test_engine: AsyncEngine,
     test_session_factory: async_sessionmaker[AsyncSession],
 ) -> None:
+    """Fast reset of mutable tables + idempotent seed (skips 365-day calendar if present)."""
+    assert_safe_test_db(settings.test_mysql_url)
+    async with test_engine.begin() as conn:
+        await conn.execute(text("SET FOREIGN_KEY_CHECKS = 0"))
+        for name in _MUTABLE_TABLES:
+            await conn.execute(text(f"DELETE FROM `{name}`"))
+        await conn.execute(text("SET FOREIGN_KEY_CHECKS = 1"))
+
     async with test_session_factory() as session:
-        await seed_database(session)
+        cal_count = (await session.execute(select(func.count(WorkCalendar.cal_date)))).scalar_one()
+        await seed_database(session, skip_calendar_if_populated=(cal_count >= 365))
 
 
 @pytest_asyncio.fixture

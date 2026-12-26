@@ -13,6 +13,7 @@ from backend.app.config import Settings, settings
 from backend.app.db.checkpoints import CheckpointManager
 from backend.app.db.engine import ping_database
 from backend.app.db.models import PolicyIndexVersion
+from backend.app.infrastructure.tracing import TracingExporter
 from backend.app.integrations.travel_mcp_client import TravelMCPGateway
 
 
@@ -101,6 +102,7 @@ async def collect_health_report(
     checkpoint_manager: CheckpointManager | None,
     session_factory: async_sessionmaker[AsyncSession] | None = None,
     travel_mcp_gateway: TravelMCPGateway | None = None,
+    tracing_exporter: TracingExporter | None = None,
     app_settings: Settings = settings,
 ) -> dict[str, Any]:
     """Probe all runtime components without leaking credentials, hostnames, or URIs."""
@@ -120,6 +122,12 @@ async def collect_health_report(
         _probe_travel_mcp(travel_mcp_gateway),
     )
 
+    tracing_status = (
+        tracing_exporter.health_status()
+        if tracing_exporter is not None
+        else ("disabled" if not app_settings.langfuse_enabled else "not_wired")
+    )
+
     components = {
         "mysql": mysql_status,
         "checkpoints": cp_status,
@@ -127,7 +135,7 @@ async def collect_health_report(
         "qdrant": qdrant_status,
         "bm25": bm25_status,
         "travel_mcp": mcp_status,
-        "tracing": "disabled" if not app_settings.langfuse_enabled else "not_wired",
+        "tracing": tracing_status,
     }
 
     if mysql_status != "ok" or cp_status != "ok":
