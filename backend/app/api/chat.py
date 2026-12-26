@@ -261,6 +261,66 @@ async def resume_run(
     }
 
 
+@router.get("/runs")
+async def list_my_runs(
+    user: CurrentUserDep,
+    db: DbSessionDep,
+) -> dict[str, Any]:
+    rows = (
+        await db.execute(
+            select(Run)
+            .where(Run.user_id == user.id)
+            .order_by(Run.created_at.desc())
+            .limit(30)
+        )
+    ).scalars().all()
+    return {
+        "items": [
+            {
+                "id": r.id,
+                "thread_id": r.thread_id,
+                "route": r.route,
+                "status": r.status,
+                "revision": r.revision,
+                "input_text": r.input_text,
+                "error_code": r.error_code,
+                "tracing_degraded": r.tracing_degraded,
+                "started_at": r.started_at.isoformat() if r.started_at else None,
+                "finished_at": r.finished_at.isoformat() if r.finished_at else None,
+                "created_at": r.created_at.isoformat(),
+            }
+            for r in rows
+        ]
+    }
+
+
+@router.get("/threads")
+async def list_my_threads(
+    user: CurrentUserDep,
+    db: DbSessionDep,
+) -> dict[str, Any]:
+    rows = (
+        await db.execute(
+            select(Thread)
+            .where(Thread.user_id == user.id)
+            .order_by(Thread.updated_at.desc())
+            .limit(20)
+        )
+    ).scalars().all()
+    return {
+        "items": [
+            {
+                "id": t.id,
+                "title": t.title,
+                "revision": t.revision,
+                "created_at": t.created_at.isoformat(),
+                "updated_at": t.updated_at.isoformat(),
+            }
+            for t in rows
+        ]
+    }
+
+
 @router.get("/runs/{run_id}")
 async def get_run_detail(
     run_id: str,
