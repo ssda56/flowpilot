@@ -814,6 +814,51 @@ async def _execute_approval_decision(
                 balance.version += 1
                 balance.updated_at = now
 
+    meeting_reschedule_reminders: list[dict[str, str]] = []
+    if req.status == "approved" and req.request_type == "leave":
+        leave_start_utc = datetime(
+            req.start_date.year, req.start_date.month, req.start_date.day, 0, 0, tzinfo=BIZ_TZ
+        )
+        leave_end_utc = datetime(
+            req.end_date.year, req.end_date.month, req.end_date.day, 0, 0, tzinfo=BIZ_TZ
+        ) + timedelta(days=1)
+        mtg_ids = list(
+            (
+                await session.execute(
+                    select(MeetingParticipant.meeting_id).where(
+                        MeetingParticipant.user_id == req.employee_id
+                    )
+                )
+            )
+            .scalars()
+            .all()
+        )
+        if mtg_ids:
+            overlapping = (
+                await session.execute(
+                    select(Meeting)
+                    .where(
+                        Meeting.id.in_(mtg_ids),
+                        Meeting.status == "scheduled",
+                        Meeting.start_at < leave_end_utc,
+                        Meeting.end_at > leave_start_utc,
+                    )
+                    .order_by(Meeting.start_at.asc())
+                )
+            ).scalars().all()
+            meeting_reschedule_reminders = [
+                {
+                    "meeting_id": m.id,
+                    "title": m.title,
+                    "start_at": m.start_at.isoformat(),
+                    "end_at": m.end_at.isoformat(),
+                    "action_hint": (
+                        "meeting.move" if m.organizer_id == req.employee_id else "reschedule.request"
+                    ),
+                }
+                for m in overlapping
+            ]
+
     req.version += 1
     req.updated_at = now
 
@@ -829,6 +874,7 @@ async def _execute_approval_decision(
                 "new_status": req.status,
                 "processing_status": req.processing_status,
                 "blocked_reason": req.blocked_reason,
+                "meeting_reschedule_reminders": meeting_reschedule_reminders,
             },
             created_at=now,
         )
@@ -840,6 +886,7 @@ async def _execute_approval_decision(
         "processing_status": req.processing_status,
         "blocked_reason": req.blocked_reason,
         "step_order": step_order,
+        "meeting_reschedule_reminders": meeting_reschedule_reminders,
     }
 
 

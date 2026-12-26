@@ -1,0 +1,66 @@
+name: FlowPilot CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  backend-lint-and-offline-tests:
+    name: Backend Ruff & Offline Unit Tests
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install Python dependencies
+        run: uv sync --frozen --no-dev && uv sync --frozen
+
+      - name: Run Ruff static check
+        run: uv run ruff check .
+
+      - name: Run offline backend unit tests (no personal secrets or cloud DB required)
+        env:
+          APP_ENV: test
+          LLM_PROVIDER: mock
+          TRAVEL_MODE: replay
+          LANGFUSE_ENABLED: "false"
+          MYSQL_URL: mysql+aiomysql://ci:ci@127.0.0.1:3306/flowpilot
+          CHECKPOINT_DB_URI: mysql://ci:ci@127.0.0.1:3306/flowpilot_checkpoints
+          TEST_MYSQL_URL: mysql+aiomysql://ci:ci@127.0.0.1:3306/flowpilot_test
+          TEST_CHECKPOINT_DB_URI: mysql://ci:ci@127.0.0.1:3306/flowpilot_test_checkpoints
+        run: |
+          uv run pytest -v \
+            tests/unit/test_skeleton.py \
+            tests/unit/test_m1_domain.py \
+            tests/unit/test_m3_gateway_tools_tracing.py \
+            tests/contract/test_m2_mcp_and_cli.py
+
+  frontend-typecheck-and-build:
+    name: Frontend TypeScript & Vite Build
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: web
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+
+      - name: Install web dependencies
+        run: npm ci
+
+      - name: Build production bundle
+        run: npm run build

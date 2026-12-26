@@ -316,12 +316,15 @@ async def recover_request_endpoint(
     request_id: str,
     fastapi_req: FastAPIRequest,
     user_session: CsrfSessionDep,
+    db: DbSessionDep,
     clock: ClockDep,
 ) -> dict[str, Any]:
+    actor = user_session.user
+    await db.close()
     return await recover_blocked_request(
         fastapi_req.app.state.session_factory,
         request_id=request_id,
-        actor=user_session.user,
+        actor=actor,
         clock=clock,
     )
 
@@ -332,12 +335,15 @@ async def terminate_request_endpoint(
     body: TerminateRequestBody,
     fastapi_req: FastAPIRequest,
     user_session: CsrfSessionDep,
+    db: DbSessionDep,
     clock: ClockDep,
 ) -> dict[str, Any]:
+    actor = user_session.user
+    await db.close()
     return await terminate_blocked_request(
         fastapi_req.app.state.session_factory,
         request_id=request_id,
-        actor=user_session.user,
+        actor=actor,
         reason_note=body.reason_note,
         clock=clock,
     )
@@ -876,6 +882,7 @@ async def resolve_action_endpoint(
     body: ActionResolveRequest,
     fastapi_req: FastAPIRequest,
     user_session: CsrfSessionDep,
+    db: DbSessionDep,
     clock: ClockDep,
     idempotency_key: Annotated[str | None, Header(alias="Idempotency-Key")] = None,
 ) -> dict[str, Any]:
@@ -884,10 +891,14 @@ async def resolve_action_endpoint(
             status_code=status.HTTP_400_BAD_REQUEST,
             detail="Idempotency-Key header is required",
         )
+    actor = user_session.user
+    # Release the auth dependency connection before acquiring the transactional command session
+    # to prevent connection-pool self-deadlock under high concurrency (T17).
+    await db.close()
     return await resolve_pending_action(
         fastapi_req.app.state.session_factory,
         action_id=action_id,
-        actor=user_session.user,
+        actor=actor,
         decision=body.decision,
         idempotency_key=idempotency_key,
         clock=clock,

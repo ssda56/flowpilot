@@ -2,7 +2,7 @@ from __future__ import annotations
 
 from urllib.parse import urlparse
 
-from sqlalchemy import event, text
+from sqlalchemy import text
 from sqlalchemy.ext.asyncio import (
     AsyncEngine,
     AsyncSession,
@@ -31,6 +31,7 @@ def create_async_db_engine(
     pool_size: int | None = None,
     max_overflow: int | None = None,
     pool_recycle: int | None = None,
+    pool_pre_ping: bool = True,
 ) -> AsyncEngine:
     target_url = url or app_settings.mysql_url
     assert_flowpilot_db(target_url)
@@ -40,20 +41,12 @@ def create_async_db_engine(
         isolation_level="READ COMMITTED",
         pool_size=pool_size if pool_size is not None else app_settings.mysql_pool_size,
         max_overflow=max_overflow if max_overflow is not None else app_settings.mysql_max_overflow,
-        pool_pre_ping=True,
+        pool_pre_ping=pool_pre_ping,
         pool_recycle=pool_recycle if pool_recycle is not None else app_settings.mysql_pool_recycle,
         connect_args={
             "init_command": "SET time_zone = '+00:00'",
         },
     )
-
-    @event.listens_for(engine.sync_engine, "connect")
-    def _set_utc_timezone(dbapi_connection: object, _connection_record: object) -> None:
-        cursor = dbapi_connection.cursor()  # type: ignore[attr-defined]
-        try:
-            cursor.execute("SET time_zone = '+00:00'")
-        finally:
-            cursor.close()
 
     return engine
 

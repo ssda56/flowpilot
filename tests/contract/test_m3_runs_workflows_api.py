@@ -27,7 +27,7 @@ async def _wait_for_run(
     run_id: str,
     *,
     targets: set[str] = frozenset({"completed", "waiting_interrupt", "failed", "cancelled"}),
-    timeout: float = 15.0,
+    timeout: float = 45.0,
 ) -> dict[str, object]:
     deadline = asyncio.get_running_loop().time() + timeout
     while asyncio.get_running_loop().time() < deadline:

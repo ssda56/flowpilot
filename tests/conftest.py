@@ -21,8 +21,8 @@ from backend.scripts.seed_data import seed_database
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
 
-# Mutable business tables reset between seeded tests (preserving static 365-day work_calendar).
-_MUTABLE_TABLES: tuple[str, ...] = (
+# Runtime tables cleared between seeded tests (preserving static seed & 365-day work_calendar).
+_RUNTIME_TABLES: tuple[str, ...] = (
     "call_traces",
     "audit_logs",
     "pending_actions",
@@ -38,11 +38,10 @@ _MUTABLE_TABLES: tuple[str, ...] = (
     "requests",
     "user_sessions",
     "policy_index_versions",
-    "leave_balances",
-    "hr_scopes",
-    "user_roles",
-    "calendar_locks",
 )
+
+# Backwards-compatible alias used by E2E and eval scripts
+_MUTABLE_TABLES: tuple[str, ...] = _RUNTIME_TABLES
 
 
 def assert_safe_test_db(url: str) -> str:
@@ -87,6 +86,7 @@ async def test_engine(migrated_test_db: None) -> AsyncIterator[AsyncEngine]:
         settings.test_mysql_url,
         pool_size=5,
         max_overflow=5,
+        pool_pre_ping=False,
     )
     try:
         yield engine
@@ -117,13 +117,58 @@ async def seeded_test_db(
     test_engine: AsyncEngine,
     test_session_factory: async_sessionmaker[AsyncSession],
 ) -> None:
-    """Fast reset of mutable tables + idempotent seed (skips 365-day calendar if present)."""
+    """Fast reset of runtime tables + in-place reset of seeded accounts/balances.
+
+    Skips re-running ~50 sequential seed queries when static seed data is already present,
+    cutting WAN Cloud MySQL round-trips per test by ~5x.
+    """
     assert_safe_test_db(settings.test_mysql_url)
     async with test_engine.begin() as conn:
         await conn.execute(text("SET FOREIGN_KEY_CHECKS = 0"))
-        for name in _MUTABLE_TABLES:
+        for name in _RUNTIME_TABLES:
             await conn.execute(text(f"DELETE FROM `{name}`"))
         await conn.execute(text("SET FOREIGN_KEY_CHECKS = 1"))
+
+        counts = (
+            await conn.execute(
+                text(
+                    "SELECT "
+                    "(SELECT COUNT(*) FROM users), "
+                    "(SELECT COUNT(*) FROM leave_balances WHERE year = 2027), "
+                    "(SELECT COUNT(*) FROM work_calendar), "
+                    "(SELECT COUNT(*) FROM policy_clauses), "
+                    "(SELECT COUNT(*) FROM calendar_locks)"
+                )
+            )
+        ).one()
+        is_seeded = (
+            counts[0] == 5
+            and counts[1] == 5
+            and counts[2] >= 365
+            and counts[3] >= 9
+            and counts[4] == 5
+        )
+        if is_seeded:
+            await conn.execute(text("UPDATE users SET is_active = 1"))
+            await conn.execute(
+                text(
+                    "UPDATE departments SET manager_id = CASE id "
+                    "WHEN 'D_RD' THEN 'M01' WHEN 'D_SALES' THEN 'M02' "
+                    "WHEN 'D_HR' THEN 'H01' ELSE manager_id END"
+                )
+            )
+            await conn.execute(
+                text(
+                    "UPDATE leave_balances SET used_days = 0, pending_days = 0, version = 1 "
+                    "WHERE year = 2027"
+                )
+            )
+            await conn.execute(
+                text("DELETE FROM user_roles WHERE NOT (user_id = 'H01' AND role_code = 'hr') "
+                     "AND role_code = 'hr'")
+            )
+            await conn.execute(text("DELETE FROM hr_scopes WHERE user_id != 'H01'"))
+            return
 
     async with test_session_factory() as session:
         cal_count = (await session.execute(select(func.count(WorkCalendar.cal_date)))).scalar_one()
