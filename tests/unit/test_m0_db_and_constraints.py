@@ -298,7 +298,7 @@ async def test_check_and_unique_constraints(
             PendingAction(
                 id="ACT-1",
                 actor_id="E01",
-                action_type="submit_leave",
+                action_type="leave.submit",
                 snapshot_json={"days": 2},
                 status="confirmed",
                 idempotency_key="idem-key-1",
@@ -313,7 +313,7 @@ async def test_check_and_unique_constraints(
             PendingAction(
                 id="ACT-2",
                 actor_id="E01",
-                action_type="submit_leave",
+                action_type="leave.submit",
                 snapshot_json={"days": 2},
                 status="confirmed",
                 idempotency_key="idem-key-1",

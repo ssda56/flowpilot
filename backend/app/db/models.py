@@ -52,6 +52,10 @@ class User(Base):
             "role IN ('employee', 'manager', 'hr', 'admin')",
             name="role_valid",
         ),
+        CheckConstraint(
+            "calendar_visibility IN ('busy_only', 'title_visible', 'private')",
+            name="calendar_visibility_valid",
+        ),
     )
 
     id: Mapped[str] = mapped_column(String(32), primary_key=True)
@@ -72,6 +76,11 @@ class User(Base):
         nullable=True,
         index=True,
     )
+    calendar_visibility: Mapped[str] = mapped_column(
+        String(32),
+        nullable=False,
+        default="busy_only",
+    )
     is_active: Mapped[bool] = mapped_column(Boolean, nullable=False, default=True)
     created_at: Mapped[datetime] = mapped_column(UTCDateTime(), nullable=False)
     updated_at: Mapped[datetime] = mapped_column(UTCDateTime(), nullable=False)
@@ -81,6 +90,72 @@ class User(Base):
         back_populates="members",
         foreign_keys=[department_id],
     )
+    user_roles: Mapped[list[UserRole]] = relationship(
+        "UserRole",
+        back_populates="user",
+        cascade="all, delete-orphan",
+    )
+    hr_scopes: Mapped[list[HrScope]] = relationship(
+        "HrScope",
+        back_populates="user",
+        cascade="all, delete-orphan",
+    )
+
+
+class Role(Base):
+    __tablename__ = "roles"
+
+    code: Mapped[str] = mapped_column(String(32), primary_key=True)
+    name: Mapped[str] = mapped_column(String(64), nullable=False)
+    description: Mapped[str | None] = mapped_column(String(200), nullable=True)
+
+
+class UserRole(Base):
+    __tablename__ = "user_roles"
+    __table_args__ = (
+        UniqueConstraint("user_id", "role_code", name="uq_user_roles_user_role"),
+    )
+
+    id: Mapped[int] = mapped_column(BigInteger, primary_key=True, autoincrement=True)
+    user_id: Mapped[str] = mapped_column(
+        String(32),
+        ForeignKey("users.id", ondelete="CASCADE"),
+        nullable=False,
+        index=True,
+    )
+    role_code: Mapped[str] = mapped_column(
+        String(32),
+        ForeignKey("roles.code", ondelete="CASCADE"),
+        nullable=False,
+        index=True,
+    )
+    created_at: Mapped[datetime] = mapped_column(UTCDateTime(), nullable=False)
+
+    user: Mapped[User] = relationship("User", back_populates="user_roles")
+
+
+class HrScope(Base):
+    __tablename__ = "hr_scopes"
+    __table_args__ = (
+        UniqueConstraint("user_id", "department_id", name="uq_hr_scopes_user_dept"),
+    )
+
+    id: Mapped[int] = mapped_column(BigInteger, primary_key=True, autoincrement=True)
+    user_id: Mapped[str] = mapped_column(
+        String(32),
+        ForeignKey("users.id", ondelete="CASCADE"),
+        nullable=False,
+        index=True,
+    )
+    department_id: Mapped[str] = mapped_column(
+        String(32),
+        ForeignKey("departments.id", ondelete="CASCADE"),
+        nullable=False,
+        index=True,
+    )
+    created_at: Mapped[datetime] = mapped_column(UTCDateTime(), nullable=False)
+
+    user: Mapped[User] = relationship("User", back_populates="hr_scopes")
 
 
 class UserSession(Base):
@@ -170,6 +245,16 @@ class Request(Base):
             "'rejected', 'withdrawn', 'cancelled')",
             name="status_valid",
         ),
+        CheckConstraint(
+            "processing_status IN ('normal', 'blocked', 'terminated')",
+            name="processing_status_valid",
+        ),
+        CheckConstraint(
+            "blocked_reason IS NULL OR blocked_reason IN ("
+            "'calendar_data_missing', 'policy_rule_missing', 'balance_record_missing', "
+            "'approver_missing', 'approver_inactive', 'approver_self_conflict')",
+            name="blocked_reason_valid",
+        ),
         CheckConstraint("start_date <= end_date", name="date_range_valid"),
         CheckConstraint("workdays >= 0", name="workdays_non_negative"),
         CheckConstraint("estimated_cost >= 0", name="estimated_cost_non_negative"),
@@ -196,6 +281,10 @@ class Request(Base):
         index=True,
     )
     status: Mapped[str] = mapped_column(String(32), nullable=False)
+    processing_status: Mapped[str] = mapped_column(String(16), nullable=False, default="normal")
+    blocked_reason: Mapped[str | None] = mapped_column(String(64), nullable=True)
+    blocked_at: Mapped[datetime | None] = mapped_column(UTCDateTime(), nullable=True)
+    blocked_detail: Mapped[str | None] = mapped_column(Text, nullable=True)
     start_date: Mapped[date] = mapped_column(Date, nullable=False)
     end_date: Mapped[date] = mapped_column(Date, nullable=False)
     workdays: Mapped[int] = mapped_column(Integer, nullable=False, default=0)
@@ -572,9 +661,9 @@ class PendingAction(Base):
     __table_args__ = (
         UniqueConstraint("actor_id", "idempotency_key", name="uq_pending_actions_actor_idem"),
         CheckConstraint(
-            "action_type IN ('submit_leave', 'submit_trip', 'create_meeting', "
-            "'reschedule_meeting', 'request_reschedule', 'approve_request', "
-            "'reject_request', 'withdraw_request', 'respond_reschedule')",
+            "action_type IN ('leave.submit', 'trip.submit', 'request.withdraw', "
+            "'approval.approve', 'approval.reject', 'meeting.create', 'meeting.move', "
+            "'meeting.cancel', 'reschedule.request', 'reschedule.accept', 'reschedule.reject')",
             name="action_type_valid",
         ),
         CheckConstraint(
@@ -603,11 +692,35 @@ class PendingAction(Base):
     expected_version: Mapped[int | None] = mapped_column(Integer, nullable=True)
     policy_version: Mapped[str | None] = mapped_column(String(64), nullable=True)
     snapshot_json: Mapped[dict[str, Any]] = mapped_column(JSON, nullable=False)
+    payload_hash: Mapped[str] = mapped_column(String(64), nullable=False, default="")
     status: Mapped[str] = mapped_column(String(16), nullable=False, default="pending")
     idempotency_key: Mapped[str | None] = mapped_column(String(128), nullable=True)
     result_json: Mapped[dict[str, Any] | None] = mapped_column(JSON, nullable=True)
     expires_at: Mapped[datetime] = mapped_column(UTCDateTime(), nullable=False)
     resolved_at: Mapped[datetime | None] = mapped_column(UTCDateTime(), nullable=True)
+    created_at: Mapped[datetime] = mapped_column(UTCDateTime(), nullable=False)
+    updated_at: Mapped[datetime] = mapped_column(UTCDateTime(), nullable=False)
+
+
+class Draft(Base):
+    __tablename__ = "drafts"
+    __table_args__ = (
+        CheckConstraint("draft_type IN ('leave', 'trip', 'meeting')", name="draft_type_valid"),
+        CheckConstraint("status IN ('active', 'submitted', 'discarded')", name="status_valid"),
+        CheckConstraint("version >= 1", name="version_positive"),
+    )
+
+    id: Mapped[str] = mapped_column(String(64), primary_key=True)
+    user_id: Mapped[str] = mapped_column(
+        String(32),
+        ForeignKey("users.id", ondelete="CASCADE"),
+        nullable=False,
+        index=True,
+    )
+    draft_type: Mapped[str] = mapped_column(String(16), nullable=False)
+    payload_json: Mapped[dict[str, Any]] = mapped_column(JSON, nullable=False)
+    status: Mapped[str] = mapped_column(String(16), nullable=False, default="active")
+    version: Mapped[int] = mapped_column(Integer, nullable=False, default=1)
     created_at: Mapped[datetime] = mapped_column(UTCDateTime(), nullable=False)
     updated_at: Mapped[datetime] = mapped_column(UTCDateTime(), nullable=False)
 
