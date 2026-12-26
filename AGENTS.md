@@ -90,7 +90,9 @@ flowpilot/
 
 ---
 
-## 5. 常用命令与推荐推进顺序
+## 5. Git 协作、常用命令与推荐推进顺序
+
+- **Git 分支规范**：`main` 分支保持干净且测试全绿；每个里程碑必须从最新 `main` 新建功能分支开发（例如 `git checkout -b feat/m0-db-auth`、`feat/m1-domain-tx` 等），禁止直接在 `main` 上堆积未验收提交。本仓库已配置本地代理（`http://127.0.0.1:7897`），可直接 `git push -u origin <branch>`。
 
 ```powershell
 # 1. 启动本地 Redis & Qdrant 并自检全链路环境
