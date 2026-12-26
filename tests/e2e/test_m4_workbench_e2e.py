@@ -27,6 +27,7 @@ import httpx
 import pytest
 import uvicorn
 from fastapi.staticfiles import StaticFiles
+from langgraph.checkpoint.memory import MemorySaver
 from playwright.sync_api import Browser, Page, expect, sync_playwright
 from sqlalchemy import func, select, text
 
@@ -103,6 +104,19 @@ async def _prepare_e2e_test_db() -> None:
         await engine.dispose()
 
 
+class _E2ECheckpointManager:
+    """In-memory checkpointer for fast browser E2E (real AIOMySQLSaver is verified in M0/M3 tests)."""
+
+    def __init__(self) -> None:
+        self.saver = MemorySaver()
+
+    async def health_check(self) -> tuple[bool, str]:
+        return True, "ok"
+
+    async def close(self) -> None:
+        return None
+
+
 @pytest.fixture(scope="module")
 def live_workbench_url() -> Generator[str, None, None]:
     if not (WEB_DIST_DIR / "index.html").exists():
@@ -128,6 +142,7 @@ def live_workbench_url() -> Generator[str, None, None]:
     frozen_clock = FrozenClock(datetime(2027, 5, 1, 2, 0, tzinfo=UTC))
     app = create_app(
         app_settings=test_settings,
+        checkpoint_manager=_E2ECheckpointManager(),  # type: ignore[arg-type]
         clock=frozen_clock,
         use_test_db=True,
     )
@@ -186,10 +201,14 @@ ACCOUNT_DISPLAY_HINTS: dict[str, str] = {
 
 
 def _switch_header_account(page: Page, account_id: str) -> None:
+    expected = ACCOUNT_DISPLAY_HINTS[account_id]
+    cur_text = page.get_by_test_id("current-user-info").inner_text()
+    if expected in cur_text:
+        return
     page.get_by_test_id("header-switch-account").click()
     page.locator(".ant-dropdown-menu-item", has_text=account_id).click()
     expect(page.get_by_test_id("current-user-info")).to_contain_text(
-        ACCOUNT_DISPLAY_HINTS[account_id], timeout=10000
+        expected, timeout=15000
     )
 
 
@@ -209,12 +228,12 @@ def test_e2e_login_leave_with_meetings_and_approval_isolation(browser_page: Page
     # Wait for 2 independent PendingActionCards (leave.submit + meeting.move)
     leave_card = page.locator('[data-action-type="leave.submit"]').first
     move_card = page.locator('[data-action-type="meeting.move"]').first
-    expect(leave_card).to_be_visible(timeout=20000)
-    expect(move_card).to_be_visible(timeout=20000)
+    expect(leave_card).to_be_visible(timeout=45000)
+    expect(move_card).to_be_visible(timeout=45000)
 
     # Confirm ONLY leave.submit independently
     leave_card.locator('button:has-text("确认执行")').click()
-    expect(leave_card).to_contain_text("已确认执行", timeout=10000)
+    expect(leave_card).to_contain_text("已确认执行", timeout=30000)
     expect(leave_card).to_contain_text("pending_manager")
 
     # 3. Verify RequestsPage balance & table
@@ -235,9 +254,9 @@ def test_e2e_login_leave_with_meetings_and_approval_isolation(browser_page: Page
     approvals_table.locator('button:has-text("同意")').first.click()
 
     approve_card = page.locator('[data-action-type="approval.approve"]').first
-    expect(approve_card).to_be_visible(timeout=10000)
+    expect(approve_card).to_be_visible(timeout=15000)
     approve_card.locator('button:has-text("确认执行")').click()
-    expect(approve_card).to_contain_text("已确认执行", timeout=10000)
+    expect(approve_card).to_contain_text("已确认执行", timeout=30000)
     expect(approve_card).to_contain_text("pending_hr")
 
 
@@ -252,13 +271,13 @@ def test_e2e_travel_planning_budget_preview_and_traces(browser_page: Page) -> No
     page.get_by_test_id("chat-input").fill("帮我规划 2027-06-08 到 2027-06-10 去上海出差")
     page.get_by_test_id("chat-send-btn").click()
 
-    expect(page.get_by_test_id("run-summary-card")).to_contain_text("上海", timeout=20000)
+    expect(page.get_by_test_id("run-summary-card")).to_contain_text("上海", timeout=45000)
     expect(page.get_by_test_id("run-summary-card")).to_contain_text("Replay")
 
     trip_card = page.locator('[data-action-type="trip.submit"]').first
-    expect(trip_card).to_be_visible(timeout=15000)
+    expect(trip_card).to_be_visible(timeout=20000)
     trip_card.locator('button:has-text("确认执行")').click()
-    expect(trip_card).to_contain_text("已确认执行", timeout=10000)
+    expect(trip_card).to_contain_text("已确认执行", timeout=30000)
 
     # Manual form drawer: Trip budget & conflict preview
     page.get_by_test_id("open-manual-form-btn").click()

@@ -546,7 +546,8 @@ async def delete_thread(
     thread_id: str,
     user_session: CsrfSessionDep,
     db: DbSessionDep,
-) -> dict[str, str]:
+    clock: ClockDep,
+) -> dict[str, Any]:
     thread = (
         await db.execute(select(Thread).where(Thread.id == thread_id).with_for_update())
     ).scalar_one_or_none()
@@ -569,6 +570,35 @@ async def delete_thread(
             detail="Cannot delete thread while a run is active",
         )
 
+    # T29: Revoke unconfirmed pending action cards for this thread while preserving
+    # already-confirmed action receipts and business records.
+    now = clock.now_utc()
+    run_ids = list(
+        (await db.execute(select(Run.id).where(Run.thread_id == thread.id))).scalars().all()
+    )
+    revoked_pending_count = 0
+    preserved_confirmed_count = 0
+    if run_ids:
+        linked_actions = (
+            await db.execute(
+                select(PendingAction).where(PendingAction.run_id.in_(run_ids)).with_for_update()
+            )
+        ).scalars().all()
+        for act in linked_actions:
+            if act.status == "pending":
+                act.status = "rejected"
+                act.resolved_at = now
+                act.updated_at = now
+                revoked_pending_count += 1
+            elif act.status == "confirmed":
+                preserved_confirmed_count += 1
+            act.run_id = None
+
     await db.delete(thread)
     await db.commit()
-    return {"status": "deleted", "thread_id": thread_id}
+    return {
+        "status": "deleted",
+        "thread_id": thread_id,
+        "revoked_pending_actions": revoked_pending_count,
+        "preserved_confirmed_actions": preserved_confirmed_count,
+    }

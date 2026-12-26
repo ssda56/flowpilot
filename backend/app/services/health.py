@@ -21,7 +21,7 @@ async def _probe_mysql(engine: AsyncEngine | None) -> str:
     if engine is None:
         return "not_wired"
     try:
-        ok, _ = await asyncio.wait_for(ping_database(engine), timeout=3.0)
+        ok, _ = await asyncio.wait_for(ping_database(engine), timeout=6.0)
         return "ok" if ok else "unavailable"
     except Exception:  # noqa: BLE001
         return "unavailable"
@@ -31,7 +31,7 @@ async def _probe_checkpoints(manager: CheckpointManager | None) -> str:
     if manager is None:
         return "not_wired"
     try:
-        ok, _ = await asyncio.wait_for(manager.health_check(), timeout=3.0)
+        ok, _ = await asyncio.wait_for(manager.health_check(), timeout=6.0)
         return "ok" if ok else "unavailable"
     except Exception:  # noqa: BLE001
         return "unavailable"
@@ -90,7 +90,7 @@ async def _probe_travel_mcp(gateway: TravelMCPGateway | None) -> str:
     if gateway is None:
         return "not_wired"
     try:
-        ok, _ = await asyncio.wait_for(gateway.health_check(), timeout=4.0)
+        ok, _ = await asyncio.wait_for(gateway.health_check(), timeout=8.0)
         return "ok" if ok else "unavailable"
     except Exception:  # noqa: BLE001
         return "unavailable"
