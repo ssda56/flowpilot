@@ -9,6 +9,7 @@ from backend.app.db.engine import (
 from backend.app.db.models import (
     AuditLog,
     CalendarLock,
+    CallTrace,
     Department,
     Draft,
     HrScope,
@@ -39,6 +40,7 @@ __all__ = [
     "AuditLog",
     "Base",
     "CalendarLock",
+    "CallTrace",
     "CheckpointManager",
     "Department",
     "Draft",

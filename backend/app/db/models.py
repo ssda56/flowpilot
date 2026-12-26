@@ -725,6 +725,41 @@ class Draft(Base):
     updated_at: Mapped[datetime] = mapped_column(UTCDateTime(), nullable=False)
 
 
+class CallTrace(Base):
+    __tablename__ = "call_traces"
+    __table_args__ = (
+        CheckConstraint(
+            "agent_name IN ('office', 'travel', 'workflow')",
+            name="agent_name_valid",
+        ),
+        CheckConstraint(
+            "call_type IN ('llm', 'tool', 'mcp', 'rag', 'interrupt')",
+            name="call_type_valid",
+        ),
+        CheckConstraint(
+            "status IN ('ok', 'error', 'budget_exhausted', 'degraded')",
+            name="status_valid",
+        ),
+        CheckConstraint("latency_ms >= 0", name="latency_non_negative"),
+    )
+
+    id: Mapped[int] = mapped_column(BigInteger, primary_key=True, autoincrement=True)
+    run_id: Mapped[str] = mapped_column(
+        String(64),
+        ForeignKey("runs.id", ondelete="CASCADE"),
+        nullable=False,
+        index=True,
+    )
+    agent_name: Mapped[str] = mapped_column(String(32), nullable=False)
+    call_type: Mapped[str] = mapped_column(String(32), nullable=False)
+    target_name: Mapped[str] = mapped_column(String(128), nullable=False)
+    status: Mapped[str] = mapped_column(String(32), nullable=False)
+    latency_ms: Mapped[int] = mapped_column(Integer, nullable=False, default=0)
+    input_summary_json: Mapped[dict[str, Any] | None] = mapped_column(JSON, nullable=True)
+    output_summary_json: Mapped[dict[str, Any] | None] = mapped_column(JSON, nullable=True)
+    created_at: Mapped[datetime] = mapped_column(UTCDateTime(), nullable=False)
+
+
 class AuditLog(Base):
     __tablename__ = "audit_logs"
     __table_args__ = (

@@ -80,6 +80,7 @@ async def seed_database(
     session: AsyncSession,
     *,
     clock: Clock = default_clock,
+    skip_calendar_if_populated: bool = False,
 ) -> SeedSummary:
     now: datetime = clock.now_utc()
 
@@ -197,16 +198,17 @@ async def seed_database(
         }
         for d in calendar_data["days"]
     ]
-    chunk_size = 20
-    for i in range(0, len(cal_rows), chunk_size):
-        chunk = cal_rows[i : i + chunk_size]
-        cal_stmt = mysql_insert(WorkCalendar).values(chunk)
-        cal_stmt = cal_stmt.on_duplicate_key_update(
-            is_workday=cal_stmt.inserted.is_workday,
-            day_type=cal_stmt.inserted.day_type,
-            holiday_name=cal_stmt.inserted.holiday_name,
-        )
-        await session.execute(cal_stmt)
+    if not skip_calendar_if_populated:
+        chunk_size = 20
+        for i in range(0, len(cal_rows), chunk_size):
+            chunk = cal_rows[i : i + chunk_size]
+            cal_stmt = mysql_insert(WorkCalendar).values(chunk)
+            cal_stmt = cal_stmt.on_duplicate_key_update(
+                is_workday=cal_stmt.inserted.is_workday,
+                day_type=cal_stmt.inserted.day_type,
+                holiday_name=cal_stmt.inserted.holiday_name,
+            )
+            await session.execute(cal_stmt)
 
     # 6. Initial 2027 Leave Balances (do not clobber used_days/pending_days on re-seed)
     balance_rows = [

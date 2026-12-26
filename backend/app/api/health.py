@@ -17,5 +17,6 @@ async def health(request: Request) -> dict[str, Any]:
         checkpoint_manager=getattr(request.app.state, "checkpoint_manager", None),
         session_factory=getattr(request.app.state, "session_factory", None),
         travel_mcp_gateway=getattr(request.app.state, "travel_mcp_gateway", None),
+        tracing_exporter=getattr(request.app.state, "tracing_exporter", None),
         app_settings=getattr(request.app.state, "settings", settings),
     )
