@@ -1,0 +1,76 @@
+{
+  "departments": [
+    {
+      "id": "D_RD",
+      "name": "研发部",
+      "manager_id": "M01"
+    },
+    {
+      "id": "D_SALES",
+      "name": "销售部",
+      "manager_id": "M02"
+    },
+    {
+      "id": "D_HR",
+      "name": "人力资源部",
+      "manager_id": "H01"
+    }
+  ],
+  "users": [
+    {
+      "id": "M01",
+      "username": "M01",
+      "display_name": "陈明（研发主管）",
+      "email": "m01@flowpilot.local",
+      "password": "demo-password-M01",
+      "role": "manager",
+      "department_id": "D_RD",
+      "manager_id": null,
+      "annual_leave_2027": 12
+    },
+    {
+      "id": "M02",
+      "username": "M02",
+      "display_name": "林岚（销售主管）",
+      "email": "m02@flowpilot.local",
+      "password": "demo-password-M02",
+      "role": "manager",
+      "department_id": "D_SALES",
+      "manager_id": null,
+      "annual_leave_2027": 12
+    },
+    {
+      "id": "H01",
+      "username": "H01",
+      "display_name": "周雪（HR审批人）",
+      "email": "h01@flowpilot.local",
+      "password": "demo-password-H01",
+      "role": "hr",
+      "department_id": "D_HR",
+      "manager_id": null,
+      "annual_leave_2027": 15
+    },
+    {
+      "id": "E01",
+      "username": "E01",
+      "display_name": "张伟（研发工程师）",
+      "email": "e01@flowpilot.local",
+      "password": "demo-password-E01",
+      "role": "employee",
+      "department_id": "D_RD",
+      "manager_id": "M01",
+      "annual_leave_2027": 10
+    },
+    {
+      "id": "E02",
+      "username": "E02",
+      "display_name": "李娜（销售顾问）",
+      "email": "e02@flowpilot.local",
+      "password": "demo-password-E02",
+      "role": "employee",
+      "department_id": "D_SALES",
+      "manager_id": "M02",
+      "annual_leave_2027": 8
+    }
+  ]
+}

@@ -1,0 +1,191 @@
+{
+  "documents": [
+    {
+      "id": "DOC-LEAVE-2027",
+      "code": "POL-LEAVE-2027",
+      "title": "2027年度员工年假与考勤管理办法",
+      "category": "leave",
+      "version": "2027.1",
+      "effective_from": "2027-01-01",
+      "effective_to": "2027-12-31",
+      "visibility": "all",
+      "is_active": true,
+      "clauses": [
+        {
+          "id": "CL-LEAVE-01",
+          "clause_no": "1.1",
+          "heading": "年假申请粒度与自然年限制",
+          "content": "员工年假必须按整天申请，不支持半天假或小时假；单次请假起止日期必须在同一自然年内，不支持跨年拆单。",
+          "visibility": "all",
+          "effective_from": "2027-01-01",
+          "effective_to": "2027-12-31",
+          "is_active": true
+        },
+        {
+          "id": "CL-LEAVE-02",
+          "clause_no": "1.2",
+          "heading": "年假两级审批流程",
+          "content": "员工提交年假申请后，须先经直属部门主管（一级审批）同意，再经人力资源部 HR（二级审批）复核通过方可生效。审批期间对应工作日额度处于预占状态。",
+          "visibility": "all",
+          "effective_from": "2027-01-01",
+          "effective_to": "2027-12-31",
+          "is_active": true
+        },
+        {
+          "id": "CL-LEAVE-03",
+          "clause_no": "1.3",
+          "heading": "年假与工作日历及冲突处理",
+          "content": "年假天数按公司发布的年度工作日历计算，法定节假日及周末不扣减年假额度。请假期间如与已排会议冲突，员工须协调改期或向会议组织者发起改期请求。",
+          "visibility": "all",
+          "effective_from": "2027-01-01",
+          "effective_to": "2027-12-31",
+          "is_active": true
+        },
+        {
+          "id": "CL-LEAVE-04",
+          "clause_no": "1.4",
+          "heading": "HR年假额度复核指引（内部）",
+          "content": "HR在二级审批时须核对员工剩余可用年假额度与部门排班影响，如员工申请天数超过单次连续5个工作日应关注工作交接记录。",
+          "visibility": "hr",
+          "effective_from": "2027-01-01",
+          "effective_to": "2027-12-31",
+          "is_active": true
+        }
+      ]
+    },
+    {
+      "id": "DOC-TRIP-2027",
+      "code": "POL-TRIP-2027",
+      "title": "2027年度境内差旅规划与费用标准",
+      "category": "trip",
+      "version": "2027.1",
+      "effective_from": "2027-01-01",
+      "effective_to": "2027-12-31",
+      "visibility": "all",
+      "is_active": true,
+      "clauses": [
+        {
+          "id": "CL-TRIP-01",
+          "clause_no": "2.1",
+          "heading": "差旅适用范围与单级审批",
+          "content": "本制度适用于境内单人两地往返公务差旅（不支持多城联程或境外差旅）。差旅申请仅需直属部门主管单级审批即可生效。",
+          "visibility": "all",
+          "effective_from": "2027-01-01",
+          "effective_to": "2027-12-31",
+          "is_active": true
+        },
+        {
+          "id": "CL-TRIP-02",
+          "clause_no": "2.2",
+          "heading": "住宿与补贴标准",
+          "content": "一线城市（北京、上海、广州、深圳）住宿上限为每晚600元人民币，其他境内城市住宿上限为每晚450元人民币；伙食与市内交通补贴标准为每日180元人民币，所有费用统一以人民币 CNY 核算。",
+          "visibility": "all",
+          "effective_from": "2027-01-01",
+          "effective_to": "2027-12-31",
+          "is_active": true
+        },
+        {
+          "id": "CL-TRIP-03",
+          "clause_no": "2.3",
+          "heading": "单次差旅预算红线与到会缓冲时间",
+          "content": "单次差旅预估总费用不得超过5000元人民币硬上限；如存在目的地重要会议，从交通到站时间至会议开始前至少预留30分钟市内通勤与缓冲时间，不足时须标红迟到风险。",
+          "visibility": "all",
+          "effective_from": "2027-01-01",
+          "effective_to": "2027-12-31",
+          "is_active": true
+        }
+      ]
+    },
+    {
+      "id": "DOC-MEETING-2027",
+      "code": "POL-MEETING-2027",
+      "title": "2027年度会议室与日程协作规范",
+      "category": "meeting",
+      "version": "2027.1",
+      "effective_from": "2027-01-01",
+      "effective_to": "2027-12-31",
+      "visibility": "all",
+      "is_active": true,
+      "clauses": [
+        {
+          "id": "CL-MEETING-01",
+          "clause_no": "3.1",
+          "heading": "可预约工作时段与时长限制",
+          "content": "公司标准工作会议时段为工作日上午09:00-12:00与下午13:00-18:00（午休12:00-13:00不可排会）。单次会议时长须为15至180分钟，且起止时间按15分钟步长对齐。",
+          "visibility": "all",
+          "effective_from": "2027-01-01",
+          "effective_to": "2027-12-31",
+          "is_active": true
+        },
+        {
+          "id": "CL-MEETING-02",
+          "clause_no": "3.2",
+          "heading": "改期权限与忙闲隐私保护",
+          "content": "仅会议组织者可直接修改会议时间；普通参会人须向组织者提交改期请求。多人忙闲查询仅返回共同可用时段，不得泄露他人具体日程标题或请假事由。",
+          "visibility": "all",
+          "effective_from": "2027-01-01",
+          "effective_to": "2027-12-31",
+          "is_active": true
+        }
+      ]
+    }
+  ],
+  "rules": [
+    {
+      "id": "RULE-LEAVE-2027",
+      "rule_key": "leave.annual.2027",
+      "category": "leave",
+      "document_id": "DOC-LEAVE-2027",
+      "effective_from": "2027-01-01",
+      "effective_to": "2027-12-31",
+      "version": 1,
+      "is_active": true,
+      "rule_value_json": {
+        "whole_day_only": true,
+        "same_calendar_year_only": true,
+        "approval_levels": ["manager", "hr"],
+        "max_consecutive_workdays_warn": 5
+      }
+    },
+    {
+      "id": "RULE-TRIP-2027",
+      "rule_key": "trip.domestic.2027",
+      "category": "trip",
+      "document_id": "DOC-TRIP-2027",
+      "effective_from": "2027-01-01",
+      "effective_to": "2027-12-31",
+      "version": 1,
+      "is_active": true,
+      "rule_value_json": {
+        "currency": "CNY",
+        "approval_levels": ["manager"],
+        "tier1_cities": ["北京", "上海", "广州", "深圳"],
+        "hotel_cap_tier1": "600.00",
+        "hotel_cap_other": "450.00",
+        "daily_allowance": "180.00",
+        "hard_budget_cap": "5000.00",
+        "arrival_buffer_minutes": 30
+      }
+    },
+    {
+      "id": "RULE-MEETING-2027",
+      "rule_key": "meeting.scheduling.2027",
+      "category": "meeting",
+      "document_id": "DOC-MEETING-2027",
+      "effective_from": "2027-01-01",
+      "effective_to": "2027-12-31",
+      "version": 1,
+      "is_active": true,
+      "rule_value_json": {
+        "timezone": "Asia/Shanghai",
+        "min_duration_minutes": 15,
+        "max_duration_minutes": 180,
+        "step_minutes": 15,
+        "working_windows": [
+          {"start": "09:00", "end": "12:00"},
+          {"start": "13:00", "end": "18:00"}
+        ]
+      }
+    }
+  ]
+}
