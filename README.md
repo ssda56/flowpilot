@@ -118,7 +118,8 @@ flowpilot/
 | **M1 领域与事务引擎** | 多角色与管辖迁移、`ConflictService`、纯计算模块、严格行锁顺序事务引擎、§2.7 阻塞与退出、业务 REST API | 已完成（`ruff` + 22 项单元/契约/并发测试全通过） |
 | **M2 MCP / Redis / RAG** | `travel_mcp` stdio 服务与独立 CLI、MCP 重连网关、Redis 缓存与原子限流降级、Qdrant + BM25 + RRF + 反思补搜、实验二（[报告](evals/reports/exp2_mcp_report.md)）& 实验三（[报告](evals/reports/exp3_rag_ablation_report.md)） | 已完成（`ruff` + 32 项全量测试通过） |
 | **M3 双 Agent & LangGraph** | Model Gateway 与硬预算控制、7 个 LangChain 只读工具、Office/Travel 双 Agent（`delegated`/`single`）、固定工作流与 `interrupt()` 恢复、SSE、Langfuse 脱敏导出 | 已完成（`ruff` + 39 项全量测试通过） |
-| **M4–M5 工作台与验收** | 五大前端工作台、T01–T45 全量回归、真实密钥联调与实验一（36 例 Single vs Delegated）报告 | 规划中 |
+| **M4 前端工作台** | React 18 + Ant Design 5 认证壳、五大企业级工作台页面、SSE 进度与逐项确认卡、Playwright 三大场景端到端测试 | 已完成（`vite build` + `ruff` + 3 项 Playwright E2E + 39 项后端全通过） |
+| **M5 全量回归与评测** | T01–T45 全量回归、真实密钥联调（DeepSeek/高德/OpenWeather/Langfuse）、实验一（36 例 Single vs Delegated）报告与演示脚本 | 规划中 |
 
 > 本仓库严格区分**已验证实现**、**固定回放模式**与**规划中模块**，所有公开文档与配置均已脱敏，不含任何真实密钥或私有主机信息。
 
