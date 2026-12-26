@@ -114,7 +114,7 @@ flowpilot/
 | 里程碑 | 内容 | 状态 |
 |---|---|---|
 | **Env & Skeleton** | 云 MySQL 8.4 四库隔离、`uv` 依赖锁定、`AIOMySQLSaver` 探针、本地 Redis/Qdrant、`bge-small-zh-v1.5` 离线缓存、前后端与 MCP 骨架 | 已完成（`ruff` / `pytest` / `vite build` / 5 项环境自检全通过） |
-| **M0 数据与鉴权** | 全量表迁移、Seed 模拟数据、Session/Cookie/CSRF/RBAC、完整 `/api/health` | 规划中 |
+| **M0 数据与鉴权** | 全量表迁移（含 `runs.active_slot` / `CHECK` 约束）、`AIOMySQLSaver` 重启恢复、Seed 模拟数据、Session/Cookie/CSRF/RBAC、分项 `/api/health` | 已完成（`ruff` + 12 项 M0 集成/约束/恢复测试全通过） |
 | **M1 领域与事务引擎** | `ConflictService`、年假/差旅/会议状态机、行锁顺序事务与阻塞退出 | 规划中 |
 | **M2 MCP / Redis / RAG** | `travel_mcp` + CLI、Redis 缓存限流、Qdrant + BM25 + RRF + 反思补搜、实验二 & 实验三 | 规划中 |
 | **M3 双 Agent & LangGraph** | Model Gateway、LangChain Tools、固定工作流、`interrupt()` 恢复、SSE、Langfuse 脱敏导出 | 规划中 |
