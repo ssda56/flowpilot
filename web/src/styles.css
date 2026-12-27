@@ -272,3 +272,6 @@ details[open] summary { margin-bottom: 8px; }
 @media (prefers-reduced-motion: reduce) {
   .fp-entry, .fp-quick button { transition: none; }
 }
+
+.fp-action-details > summary { cursor: pointer; color: #365483; margin: 8px 0; font-size: 13px; }
+.fp-action-details > summary:focus-visible { outline: 2px solid #315fe5; }

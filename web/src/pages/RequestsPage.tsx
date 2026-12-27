@@ -1,3 +1,4 @@
+import { workbenchDates } from '../workbenchDefaults';
 import { useCallback, useEffect, useState } from 'react';
 import {
   Alert,
@@ -35,11 +36,13 @@ import type { LeaveBalance, OARequestItem, PendingActionItem, UserProfile } from
 
 import { STATUS_TAG } from '../requestStatus';
 interface RequestsPageProps {
+  demo: boolean;
   initialId?: string;
   user: UserProfile;
 }
 
-export function RequestsPage({ user, initialId }: RequestsPageProps) {
+export function RequestsPage({ user, initialId, demo }: RequestsPageProps) {
+  const { year } = workbenchDates(demo);
   const screen = Grid.useBreakpoint();
   const [balance, setBalance] = useState<LeaveBalance | null>(null);
   const [requests, setRequests] = useState<OARequestItem[]>([]);
@@ -53,7 +56,7 @@ export function RequestsPage({ user, initialId }: RequestsPageProps) {
     setLoading(true);
     try {
       const [bal, reqRes] = await Promise.all([
-        fetchLeaveBalance(2027).catch(() => null),
+        fetchLeaveBalance(year).catch(() => null),
         fetchMyRequests(),
       ]);
       setBalance(bal);
@@ -63,7 +66,7 @@ export function RequestsPage({ user, initialId }: RequestsPageProps) {
     } finally {
       setLoading(false);
     }
-  }, []);
+  }, [year]);
 
   useEffect(() => {
     void loadData();
@@ -123,7 +126,7 @@ export function RequestsPage({ user, initialId }: RequestsPageProps) {
         title={
           <Space>
             <CalendarOutlined style={{ color: '#1d4ed8' }} />
-            <span>2027 年度年假余额（{user.display_name}）</span>
+            <span>{year} 年度年假余额（{user.display_name}）</span>
           </Space>
         }
         extra={
@@ -139,7 +142,7 @@ export function RequestsPage({ user, initialId }: RequestsPageProps) {
             <div className="fp-line"><span>已用 {balance.used_days} 天　·　审批中预占 {balance.pending_days} 天</span><span>已占用 {usedPercent}%</span></div>
           </div>
         ) : (
-          <Empty description="暂无 2027 年假余额记录" />
+          <Empty description={`暂无 ${year} 年假余额记录`} />
         )}
       </Card>
 

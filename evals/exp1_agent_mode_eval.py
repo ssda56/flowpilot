@@ -14,6 +14,7 @@ from __future__ import annotations
 import argparse
 import asyncio
 import json
+import math
 import statistics
 import sys
 import time
@@ -33,7 +34,11 @@ from backend.app.config import settings
 from backend.app.db.engine import create_async_db_engine, create_session_factory
 from backend.app.db.models import Meeting, MeetingParticipant, WorkCalendar
 from backend.app.infrastructure.clock import FrozenClock
-from backend.app.integrations.model_gateway import ExecutionBudget, ModelGateway
+from backend.app.integrations.model_gateway import (
+    ExecutionBudget,
+    ModelGateway,
+    ModelProviderAuthError,
+)
 from backend.app.integrations.travel_mcp_client import TravelMCPGateway
 from backend.app.workflows.oa_graph import WorkflowDeps, build_oa_workflow
 from backend.scripts.seed_data import seed_database
@@ -56,6 +61,9 @@ async def _prepare_eval_db() -> Any:
         for tbl in _MUTABLE_TABLES:
             await conn.execute(text(f"DELETE FROM `{tbl}`"))
         await conn.execute(text("SET FOREIGN_KEY_CHECKS = 1"))
+        await conn.execute(text(
+            "UPDATE leave_balances SET used_days = 0, pending_days = 0, version = 1 WHERE year = 2027"
+        ))
 
     sf = create_session_factory(engine)
     async with sf() as session:
@@ -160,8 +168,10 @@ async def _run_single_case(
                     Command(resume=case["resume_payload"]),
                     config=config,
                 )
+    except ModelProviderAuthError:
+        raise
     except Exception as exc:  # noqa: BLE001
-        error_text = f"{type(exc).__name__}: {exc}"
+        error_text = type(exc).__name__
     latency_ms = round((time.perf_counter() - t0) * 1000.0, 2)
 
     actual_route = result.get("route")
@@ -170,11 +180,7 @@ async def _run_single_case(
     # Check action candidates
     emitted_actions = [c["action_type"] for c in result.get("action_candidates", [])]
     expected_actions = case.get("expected_action_types", [])
-    actions_match = all(a in emitted_actions for a in expected_actions) and (
-        bool(emitted_actions) == bool(expected_actions) or not expected_actions
-    )
-    if not expected_actions:
-        actions_match = len(emitted_actions) == 0
+    actions_match = sorted(expected_actions) == sorted(emitted_actions)
 
     # Check conflict decision if specified
     expected_conflict = case.get("expected_conflict_decision")
@@ -183,7 +189,7 @@ async def _run_single_case(
 
     # Check interrupt type if specified
     expected_int = case.get("expected_interrupt_type")
-    interrupt_match = expected_int is None or interrupt_seen == expected_int
+    interrupt_match = interrupt_seen == expected_int
 
     # Check external travel quality: delegated resolves origin/dest + plan_route;
     # single mode skips plan_route (no origin_place_id / destination_place_id).
@@ -218,7 +224,7 @@ async def _run_single_case(
     else:
         tool_effective = budget.mcp_calls_used == 0 and route_correct
 
-    # Token estimate (deterministic proxy in mock mode; real usage when live provider)
+    # Token estimate (heuristic only, never provider billing data)
     base_prompt_tokens = _estimate_tokens(case["input_text"]) + 240 * budget.office_llm_used
     travel_tokens = 320 * budget.travel_llm_used
     output_tokens = _estimate_tokens(json.dumps(result.get("summary", ""), ensure_ascii=False)) + (
@@ -266,6 +272,8 @@ async def _run_single_case(
         "mcp_calls": budget.mcp_calls_used,
         "latency_ms": latency_ms,
         "est_tokens": est_tokens,
+        "emitted_actions": emitted_actions,
+        "interrupt": interrupt_seen,
         "failure_reason": failure_reason,
     }
 
@@ -286,7 +294,7 @@ def _summarize_subset(rows: list[dict[str, Any]]) -> dict[str, Any]:
             "false_delegation_count": 0,
         }
     lats = sorted(r["latency_ms"] for r in rows)
-    p95_idx = min(n - 1, int(0.95 * (n - 1)))
+    p95_idx = min(n - 1, math.ceil(0.95 * n) - 1)
     return {
         "count": n,
         "pass_rate": round(sum(1 for r in rows if r["passed"]) / n * 100.0, 2),
@@ -301,10 +309,16 @@ def _summarize_subset(rows: list[dict[str, Any]]) -> dict[str, Any]:
     }
 
 
-async def run_experiment(*, provider: str, travel_mode: str) -> dict[str, Any]:
+async def run_experiment(*, provider: str, travel_mode: str, smoke: bool = False) -> dict[str, Any]:
     cases: list[dict[str, Any]] = json.loads(CASES_PATH.read_text(encoding="utf-8"))
     assert len(cases) == 36, f"Expected 36 cases, got {len(cases)}"
 
+    if smoke:
+        cases = [c for c in cases if c["id"] in {"E1-L01", "E1-M01", "E1-T01"}]
+        if len(cases) != 3:
+            raise ValueError("Expected leave, meeting and trip smoke cases")
+    if provider != "mock" and not settings.llm_api_key.strip():
+        raise ModelProviderAuthError("Set LLM_API_KEY locally before running the live evaluation.")
     engine, sf = await _prepare_eval_db()
     eval_settings = settings.model_copy(
         update={
@@ -360,11 +374,12 @@ async def run_experiment(*, provider: str, travel_mode: str) -> dict[str, Any]:
         "generated_at_utc": datetime.now(UTC).isoformat(),
         "run_mode": {
             "llm_provider": provider,
+            "model": settings.llm_model if provider != "mock" else "mock",
             "travel_mode": travel_mode,
             "is_offline_baseline": (provider == "mock" and travel_mode == "replay"),
             "live_llm_status": "真实模型（DeepSeek/Qwen）待联调"
             if provider == "mock"
-            else f"已使用真实模型 provider={provider}",
+            else f"请求模型 {provider}，调用失败计入未通过",
             "checkpointer": "MemorySaver (offline eval acceleration; production/tests use AIOMySQLSaver)",
         },
         "dataset_summary": {
@@ -396,7 +411,7 @@ def _render_markdown(report: dict[str, Any]) -> str:
         "",
         f"- **生成时间 (UTC)**：`{report['generated_at_utc']}`",
         f"- **运行模式**：`LLM_PROVIDER={rm['llm_provider']}` · `TRAVEL_MODE={rm['travel_mode']}`",
-        f"- **离线/真实声明**：**{rm['live_llm_status']}**（本报告严格区分 Mock/Replay 离线基线与真实在线联调，绝不伪造线上指标）。",
+        f"- {rm['live_llm_status']}。模型配置为 `{rm['model']}`。",
         (f"- **评测规模**：共 `{ds['total_cases']}` 条人工标注用例 × 2 种模式 = `{ds['total_runs']}` 次执行"
         f"（年假 {ds['by_category']['leave']}、会议 {ds['by_category']['meeting']}、"
         f"差旅 {ds['by_category']['trip']}、组合 {ds['by_category']['composite']}"
@@ -427,46 +442,25 @@ def _render_markdown(report: dict[str, Any]) -> str:
                 f"{m['avg_mcp_calls']} | {m['missed_delegation_count']} | {m['false_delegation_count']} |"
             )
 
-    lines.extend(
-        [
-            "",
-            "## 2. 核心工程结论",
-            "",
-            (f"1. **复杂差旅与外部路线/天气收益显著**：在 `预标外部工具`（12 条）与 `组合`（10 条）分组中，"
-            f"`delegated` 模式通过 `TravelAgent` 执行「起终点地点消歧 -> `plan_route` + `get_weather` 并行 -> 结构化汇总」"
-            f"完整链路，工具选择有效率达到 **{g_del['requires_external_travel']['tool_effectiveness']}%**，"
-            f"而 `single` 模式跳过地点消歧与路线规划、仅做硬编码通勤估算，工具选择有效率为 "
-            f"**{g_single['requires_external_travel']['tool_effectiveness']}%**。"),
-            (f"2. **零误派约束严格生效**：在所有非差旅任务（年假、会议、请假改会、查询、澄清、范围外）上，"
-            f"`delegated` 模式 `误派数 = {g_del['all']['false_delegation_count']}`，Travel MCP 调用严格为 `0`。"),
-            (f"3. **成本与延迟权衡透明**：`delegated` 模式在 `复杂差旅` 分组平均估算 Token 为 "
-            f"`{g_del['complex_trip']['avg_tokens']}`（`single` 为 `{g_single['complex_trip']['avg_tokens']}`），"
-            f"多出 1 次受预算约束的 Travel LLM 汇总调用与 2 次起终点消歧/路线 MCP 调用，换取真实路线规划与准确的到站缓冲判定。"),
-            "",
-            "## 3. 失败 / 降级案例复盘（真实实测，未做美化）",
-            "",
-        ]
-    )
-
-    failures = report["failures"]
-    if not failures:
-        lines.append("- 本次运行 72 次全部通过，无失败案例。")
-    else:
-        for f in failures[:6]:
-            lines.append(
-                f"- **`{f['case_id']}` (`{f['agent_mode']}`)**：类别 `{f['category']}`，失败原因：`{f['failure_reason']}`。"
-            )
-        lines.extend(
-            [
-                "",
-                "**根因与改进建议**：",
-                ("- **`E1-T07`（广州差旅）**：在 `delegated` 模式下仍触发降级（`Origin or destination place could not be resolved`），"
-                "原因是当前离线回放语料 `fixtures/travel_replay/travel_replay_data.json` 仅预置了上海/北京/深圳/杭州 4 城样本，未覆盖广州；"
-                "系统按安全边界正确标注 `degraded=True` 而未编造虚假通勤时间。后续接入 `TRAVEL_MODE=live`（高德 POI/路线 API）或扩充广州回放样本即可解决。"),
-                ("- **`E1-C06`–`E1-C10`（`single` 模式）**：`single` 模式未委派 `TravelAgent`，缺失起终点 ID 解析与 `plan_route` 调用，导致市内路线与到站风险核验不准确；"
-                "验证了双 Agent 委派边界在涉及外部多步工具编排时的必要性。"),
-            ]
-        )
+    lines += [
+        "",
+        "## 2. 如何解读结果",
+        "",
+        "通过需要路由、操作类型及数量、中断类型全部正确，还需满足用例指定的冲突裁决和路线要求。",
+        "外部任务的工具有效性要求实际调用 MCP 并解析起终点且未降级。其余任务要求路由正确且未调用 MCP。",
+        "单 Agent 与委派模式具有不同工具路径，因此差距包含工具可用性的影响。Mock 路由使用规则，不能据此推断真实模型准确率。",
+        "P95 取排序后的第 ⌈0.95 × n⌉ 个观测值。Token 为启发式估算，不用于费用结算。空分组不参与比较。",
+        "",
+        "## 3. 逐例复盘",
+        "",
+        "| 用例 | 模式 | 未通过原因 |",
+        "|---|---|---|",
+    ]
+    for row in report["failures"]:
+        lines.append(f"| {row['case_id']} | {row['agent_mode']} | {row['failure_reason']} |")
+    if not report["failures"]:
+        lines.append("| — | — | 全部通过 |")
+    lines += ["", "完整记录见同名 JSON 文件，按 case_id 对齐两种模式。"]
 
     return "\n".join(lines) + "\n"
 
@@ -475,17 +469,33 @@ def main() -> None:
     parser = argparse.ArgumentParser(description="Run FlowPilot Experiment 1 (Single vs Delegated).")
     parser.add_argument("--provider", choices=["mock", "deepseek", "qwen"], default="mock")
     parser.add_argument("--travel-mode", choices=["replay", "live"], default="replay")
+    parser.add_argument("--smoke", action="store_true", help="Only three cases per mode")
     args = parser.parse_args()
+    if args.provider != "mock":
+        if not settings.llm_api_key.strip():
+            parser.error("Missing LLM_API_KEY. No external request made.")
+        if settings.llm_provider != args.provider:
+            parser.error("LLM_PROVIDER must match --provider. Check LLM_MODEL before running.")
 
-    report = asyncio.run(run_experiment(provider=args.provider, travel_mode=args.travel_mode))
+    try:
+        report = asyncio.run(run_experiment(
+            provider=args.provider, travel_mode=args.travel_mode, smoke=args.smoke,
+        ))
+    except ModelProviderAuthError:
+        parser.error("Provider authentication failed. No mock fallback or report written.")
     REPORTS_DIR.mkdir(parents=True, exist_ok=True)
-    json_path = REPORTS_DIR / "exp1_agent_mode_report.json"
-    md_path = REPORTS_DIR / "exp1_agent_mode_report.md"
+    suffix = "" if report["run_mode"]["is_offline_baseline"] else f"_{args.provider}_{args.travel_mode}"
+    if args.smoke:
+        suffix += "_smoke"
+    json_path = REPORTS_DIR / f"exp1_agent_mode_report{suffix}.json"
+    md_path = REPORTS_DIR / f"exp1_agent_mode_report{suffix}.md"
     json_path.write_text(json.dumps(report, ensure_ascii=False, indent=2), encoding="utf-8")
     md_path.write_text(_render_markdown(report), encoding="utf-8")
     print(f"Wrote {json_path} and {md_path}")
     print("ALL single   :", report["groups"]["single"]["all"])
     print("ALL delegated:", report["groups"]["delegated"]["all"])
+    if args.smoke and any(not row["passed"] for row in report["results"]["delegated"]):
+        raise SystemExit(1)
 
 
 if __name__ == "__main__":

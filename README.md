@@ -2,7 +2,7 @@
 
 # FlowPilot v3.1
 
-**面向可控生产的智能办公 OA 工作台 · AI 应用工程实习作品集**
+**用自然语言处理请假、会议和差旅的 AI 办公工作台**
 
 [![CI](https://github.com/ssda56/flowpilot/actions/workflows/ci.yml/badge.svg)](https://github.com/ssda56/flowpilot/actions/workflows/ci.yml)
 [![Python 3.12](https://img.shields.io/badge/Python-3.12-3776AB?logo=python&logoColor=white)](https://www.python.org/)
@@ -16,9 +16,17 @@
 
 *用自然语言办理年假审批、多人会议协调与差旅规划——先给出有据可查的方案，再由有权限的人逐项确认执行。*
 
-[界面预览](#界面预览) · [核心亮点](#核心工程亮点一览) · [系统架构](#系统架构) · [量化实验](#三大实测实验与求职证据直达) · [90s 演示](docs/DEMO_SCRIPT_90S.md) · [快速启动](#快速开始)
+[项目复盘](docs/PORTFOLIO.md) · [回归记录](evals/reports/regression.md) · [逐例评测](docs/evaluation.html) · [界面预览](#界面预览) · [核心亮点](#核心工程亮点一览) · [系统架构](#系统架构) · [量化实验](#三大实测实验与求职证据直达) · [90s 演示](docs/DEMO_SCRIPT_90S.md) · [快速启动](#快速开始)
 
 </div>
+
+## 从一次请假看系统如何工作
+
+员工申请三天年假，同时要求改期冲突会议。FlowPilot 检查余额、工作日和日历，把请假与改会拆成两张确认卡。只确认请假时，会议保留原时段，主管收到审批单。模型负责提出候选操作，后端校验权限、版本和幂等键。
+
+[查看两张确认卡](docs/assets/05-independent-actions.png) · [刷新后恢复会议选时](docs/assets/06-interrupt-restored.png) · [查看工作流代码](backend/app/workflows/oa_graph.py)
+
+> 本轮使用 Mock 模型与出行回放。真实模型凭据尚未配置。下方的功能回归、任务评测与检索消融分别统计。
 
 ---
 
@@ -56,9 +64,9 @@
 | 工程维度 | 解决的真实痛点 | 关键指标与验证结果 |
 |---|---|---|
 | **1. 可追溯混合 RAG + 反思补搜** | 制度问答幻觉、条款过期、多条件漏召回 | `BAAI/bge-small-zh-v1.5`(512 维) + Qdrant 与 jieba BM25 经 RRF 融合回查 MySQL 原文；30 例消融测试越权/过期违规 **`0`**，Recall@3 **`97.53%–100%`** |
-| **2. 受约束双 Agent + 独立 MCP** | 自由 ReAct 失控、越权调工具、工具难复用 | LangGraph 固定路由白名单 + 硬预算（Office≤2 / Travel≤5 / MCP≤8 / 60s）；独立 stdio `Travel MCP` 热调用 P50 **`4.03 ms`**、Redis 命中 **`0.89 ms`**，非差旅误派 **`0`** |
+| **2. 受约束双 Agent + 独立 MCP** | 自由 ReAct 失控、越权调工具、工具难复用 | LangGraph 固定路由白名单 + 硬预算（Office≤2 / Travel≤5 / MCP≤8 / 60s）；独立 stdio `Travel MCP` 热调用 P50 **`1.59 ms`**、Redis 命中 **`0.19 ms`**，非差旅误派 **`0`** |
 | **3. 强一致事务与幂等确认** | 重试重复扣额度、并发死锁、模型绕权写库 | 严格 6 级主键升序 InnoDB 行锁、`runs.active_slot` 生成列单线程约束、10 并发同键幂等 & 异内容 `409` 全通过，事务内零外部 I/O |
-| **4. 完整测试与工程化闭环** | AI Demo 难验证、难复现、无降级兜底 | **T01–T45 完整验收矩阵** + **46 项自动化测试**（含 3 项 Playwright 端到端）+ Redis/Qdrant/Langfuse 故障显式降级 + GitHub Actions CI |
+| **4. 完整测试与工程化闭环** | AI Demo 难验证、难复现、无降级兜底 | **T01–T45 完整验收矩阵** + [51 项后端与 12 项浏览器测试](evals/reports/regression.md)+ Redis/Qdrant/Langfuse 故障显式降级 + GitHub Actions CI |
 
 ---
 
@@ -100,10 +108,14 @@ flowchart LR
 
 ## 三大实测实验与求职证据直达
 
+[![离线对照评测，点击查看两条结果不同的用例](docs/assets/07-evaluation.png)](docs/assets/07-evaluation.png)
+
+下载 [独立 HTML 报告](docs/evaluation.html) 后用浏览器打开，可按输入、用例编号或通过情况筛选。详见[判分规则与失败复盘](docs/PORTFOLIO.md#哪些结果值得追问)。
+
 | 维度 | 报告 / 文档入口 | 核心实测结论（严格区分离线基线与真实联调） |
 |---|---|---|
-| **实验一 · 单/双 Agent 收益对照** | [exp1_agent_mode_report.md](evals/reports/exp1_agent_mode_report.md) | 36 条人工标注用例 × 2 模式 = 72 次运行（`mock+replay` 离线基线，真实模型待联调）：`delegated` 在预标外部工具与组合任务上工具选择有效率显著优于 `single`，非差旅误派 = **`0`**，附真实失败/降级案例复盘 |
-| **实验二 · Travel MCP 工程验证** | [exp2_mcp_report.md](evals/reports/exp2_mcp_report.md) | 进程内直调 vs stdio 冷/热调用（`4.03 ms`）vs Redis 命中（`0.89 ms`）；独立 CLI 零 OA DB 复用、断连重连（`generation` 递增）与 Schema 漂移拒绝全通过 |
+| **实验一 · 单 / 双 Agent 对照** | [报告](evals/reports/exp1_agent_mode_report.md) | 同一组 36 条样本，严格通过数由 26 提升至 28。差异集中在两条上海差旅场景，两种模式可用的工具路径不同。 |
+| **实验二 · Travel MCP 工程验证** | [exp2_mcp_report.md](evals/reports/exp2_mcp_report.md) | 进程内直调 vs stdio 冷/热调用（`1.59 ms`）vs Redis 命中（`0.19 ms`）；独立 CLI 零 OA DB 复用、断连重连（`generation` 递增）与 Schema 漂移拒绝全通过 |
 | **实验三 · 混合 RAG 四组消融** | [exp3_rag_ablation_report.md](evals/reports/exp3_rag_ablation_report.md) | 30 例制度问答 BM25 / Qdrant(512 维) / RRF / RRF+反思补搜 4 组对照，权限与有效期违规 **`0`**，Recall@3 `97.53%–100%` |
 | **T01–T45 完整验收矩阵** | [docs/ACCEPTANCE_MATRIX.md](docs/ACCEPTANCE_MATRIX.md) | 45 条业务、并发、10 并发幂等、检查点恢复、安全与降级约束逐条映射到可执行测试函数 |
 | **90 秒面试演示分镜** | [docs/DEMO_SCRIPT_90S.md](docs/DEMO_SCRIPT_90S.md) | 完整 0–90 秒面试录屏/现场演示脚本、5 个演示账号职责与启动命令 |
@@ -118,7 +130,7 @@ flowchart LR
 | **M1 领域与事务引擎** | 多角色 `hr_scopes`、`ConflictService`、纯计算函数、6 级行锁事务与幂等回执、§2.7 审批阻塞/退出、OA REST API | 已完成 |
 | **M2 MCP / Redis / RAG** | `travel_mcp` stdio 服务与独立 CLI、Redis 缓存与原子限流降级、Qdrant + BM25 + RRF + 反思补搜、实验二/三报告 | 已完成 |
 | **M3 双 Agent & LangGraph** | Model Gateway 与硬预算、7 个 LangChain 只读工具、双 Agent 固定路由与 `interrupt()` 恢复、SSE、Langfuse 脱敏导出 | 已完成 |
-| **M4 前端工作台** | React 18 + Ant Design 5 重构版工作台（5 大核心页面 + 代码分割）、Playwright 三大场景端到端测试 | 已完成 |
+| **M4 前端工作台** | React 18 + Ant Design 5 重构版工作台（5 大核心页面 + 代码分割）、Playwright 业务流程及故障注入测试 | 已完成 |
 | **M5 评测与作品集收口** | 实验一 36 例对照评测、T01–T45 验收矩阵与补齐测试、GitHub Actions CI、90 秒演示脚本 | 已完成（真实外部密钥联调按需开启） |
 
 ---
@@ -167,8 +179,8 @@ flowpilot/
 ## 快速开始
 
 ```powershell
-# 1. 复制环境变量模板（默认 LLM_PROVIDER=mock、TRAVEL_MODE=replay 即可完整离线体验）
-Copy-Item .env.example .env
+# 1. 复制环境变量模板（Mock 与 Replay 无需外部模型密钥，数据库等服务仍需配置）
+if (-not (Test-Path .env)) { Copy-Item .env.example .env }
 
 # 2. 启动本地 Redis (6379) & Qdrant (6333) 并执行 5 项环境自检（或使用 docker compose up）
 .\scripts\start-local-services.ps1
@@ -183,5 +195,7 @@ uv run python -m backend.scripts.policy_index publish
 uv run uvicorn backend.app.main:app --reload --port 8000
 cd web && npm install && npm run dev
 ```
+
+[运行完整回归、复现三组实验与配置真实模型](docs/VALIDATION.md)
 
 更多环境配置与踩坑记录见 [docs/ENV_SETUP.md](docs/ENV_SETUP.md)，架构约束与开发规范见 [AGENTS.md](AGENTS.md)。

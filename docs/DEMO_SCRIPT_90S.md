@@ -28,24 +28,25 @@ cd web && npm run dev
 
 ---
 
-## 2. 0–90 秒演示分镜脚本
+## 2. 90 秒演示
 
-| 时间段 | 画面与操作 | 讲解要点（核心工程亮点） |
+录制前检查当前年份、可用年假和数据模式。请假改会需要 E01 在 2027-05-11 有一场自己组织的会议，普通种子数据未必包含这场会。先准备冲突会议，或使用[自动化测试截图](assets/05-independent-actions.png)。使用两个终端分别启动前后端。
+
+| 时间 | 操作 | 讲解 |
 |---|---|---|
-| **00–12s** | 打开登录页，点击快捷演示切换 `E01`，进入工作台；悬停/点击顶栏健康徽章与模式徽章 | 强调真实 HttpOnly Cookie + `X-CSRF-Token` 会话鉴权、前端零硬编码凭据、顶栏实时健康探测与 `Replay/Mock/Tracing` 模式透明标注。 |
-| **12–34s** | **场景一（请假并处理冲突会议）**：在「办公助手」点击快捷词发送 `2027-05-10 ~ 2027-05-12 请年假并处理冲突会议` → 展示 SSE 实时节点流 → 弹出 2 张独立确认卡（`leave.submit` 与 `meeting.move`）→ 仅确认年假卡 → 切「我的申请」看到预占余额实时更新 | 强调 **Agent 零写库工具** 与 **两种人工交互严格分离**：确认卡走 `/api/actions/{id}/resolve` + `Idempotency-Key` 严格 InnoDB 行锁事务，**不恢复图、不调模型**。 |
-| **34–50s** | **权限隔离与逐项审批**：顶栏切换 `M02` 打开「审批与待办」为空 → 切换 `M01` 看到 `E01` 年假单 → 点击「同意」生成审批确认卡并确认 → 状态流转至 `pending_hr` | 强调前端不做权限裁决，所有部门管辖与角色叠加校验均由后端强制执行；审批同样走确认卡与审计落库。 |
-| **50–70s** | **场景二（差旅规划与双 Agent 委派）**：切回 `E01`，发送 `规划 2027-06-08 到 2027-06-10 去上海出差` → 展示 `TravelAgent` 市内通勤、天气、`Replay` 徽章、制度依据与 `trip.submit` 确认卡 → 点击「查看执行详情」跳入「执行详情」页 | 展示固定路由白名单、硬预算控制（Office≤2 / Travel≤5 / MCP≤8）、脱敏 `call_traces` 与节点事件流。 |
-| **70–90s** | **场景三（日历隐私与多人找空档）**：进入「日历与会议」切换查看 `E02` 展示匿名「忙碌」隐私保护 → 点击「查找共同空档」返回最多 3 个候选时段 → 选用方案 1 建会并通过确认卡落库 | 强调纯计算引擎（`count_workdays` / `find_common_slots` / `sum_costs` / `check_arrival`）100% 确定性后端执行，不交给 LLM 拍脑袋。 |
-
----
+| 0–10 秒 | 用 E01 登录，点开模式徽章 | 本次运行使用 Mock 和出行回放，展示的是业务工作流。 |
+| 10–30 秒 | 选择“请年假”，核对 5 月 10 至 12 日，发送后只确认年假 | 同一句话产生两张独立的确认卡。请假已提交，原会议仍未改期。 |
+| 30–45 秒 | 打开“我的申请”，展示预占余额，切换 M02 和 M01 对比可见申请 | 研发部主管可以处理这笔申请，销售部主管看不到它。服务端按当前会话和部门校验。 |
+| 45–65 秒 | 切换 E02，安排会议，在选时界面刷新页面，然后选时 | [任务恢复](assets/06-interrupt-restored.png)后仍需用户选择时段。恢复图只生成建会候选，点击确认才写入会议。 |
+| 65–80 秒 | 用 E01 规划上海出差，从执行详情查看 Travel Agent 和 MCP | 出行工具只提供查询。费用计算和时间冲突由后端执行。 |
+| 80–90 秒 | 在[评测页面](evaluation.html)筛选“结果不同” | 36 条离线用例中，双 Agent 多通过两条。打开 E1-C06，说明起终点解析和路线工具带来的差异。 |
 
 ## 3. 三大实测实验与求职展示证据索引
 
 | 证据类别 | 仓库路径 | 核心量化结论 / 验证亮点 |
 |---|---|---|
-| **实验一：单/双 Agent 对照评测** | [exp1_agent_mode_report.md](../evals/reports/exp1_agent_mode_report.md)（脚本：[exp1_agent_mode_eval.py](../evals/exp1_agent_mode_eval.py)） | 36 条人工标注用例 × 2 模式 = 72 次运行（离线 `mock+replay` 基线，真实模型待联调）：`delegated` 在预标外部工具与组合分组工具选择有效率显著优于 `single`，非差旅任务误派数 = `0`，并附真实失败/降级案例复盘。 |
-| **实验二：Travel MCP 协议与故障评测** | [exp2_mcp_report.md](../evals/reports/exp2_mcp_report.md)（脚本：[exp2_mcp_benchmark.py](../evals/exp2_mcp_benchmark.py)） | MCP stdio 热调用 P50 = `4.03 ms`，Redis 缓存命中 P50 = `0.89 ms`；独立 CLI 零 OA DB 复用、断连自动重连（`generation` 递增）与 Schema 漂移拒绝全部实测通过。 |
+| **实验一：单/双 Agent 对照评测** | [exp1_agent_mode_report.md](../evals/reports/exp1_agent_mode_report.md)（脚本：[exp1_agent_mode_eval.py](../evals/exp1_agent_mode_eval.py)） | 36 条人工标注用例 × 2 模式 = 72 次运行（离线 `mock+replay` 基线，真实模型待联调）：`delegated` 通过 28 条，`single` 通过 26 条，非差旅任务误派数 = `0`，并附真实失败/降级案例复盘。 |
+| **实验二：Travel MCP 协议与故障评测** | [exp2_mcp_report.md](../evals/reports/exp2_mcp_report.md)（脚本：[exp2_mcp_benchmark.py](../evals/exp2_mcp_benchmark.py)） | MCP stdio 热调用 P50 = `1.59 ms`，Redis 缓存命中 P50 = `0.19 ms`；独立 CLI 零 OA DB 复用、断连自动重连（`generation` 递增）与 Schema 漂移拒绝全部实测通过。 |
 | **实验三：混合 RAG 30 例四组消融** | [exp3_rag_ablation_report.md](../evals/reports/exp3_rag_ablation_report.md)（脚本：[exp3_rag_ablation.py](../evals/exp3_rag_ablation.py)） | BM25 / Qdrant(512 维) / RRF / RRF+反思补搜 4 组对照：权限可见性与有效期违规率 `0%`，Recall@3 达 `97.53%–100%`。 |
 | **T01–T45 完整验收矩阵** | [ACCEPTANCE_MATRIX.md](ACCEPTANCE_MATRIX.md) | 逐条映射 T01–T45 至单元测试、契约测试、并发防死锁/10 并发幂等测试、检查点恢复测试与 Playwright 端到端测试。 |
 | **自动化 CI 流水线** | [ci.yml](../.github/workflows/ci.yml) | 无密钥依赖的 Ruff 静态检查、后端离线单元测试与前端 `tsc -b && vite build` 自动门禁。 |

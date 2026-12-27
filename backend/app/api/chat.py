@@ -6,7 +6,7 @@ import uuid
 from collections.abc import AsyncIterator
 from typing import Any, Literal
 
-from fastapi import APIRouter, HTTPException, status
+from fastapi import APIRouter, Header, HTTPException, Query, status
 from fastapi import Request as FastAPIRequest
 from pydantic import BaseModel, Field
 from sqlalchemy import select
@@ -402,6 +402,8 @@ async def stream_run_events(
     fastapi_req: FastAPIRequest,
     user: CurrentUserDep,
     db: DbSessionDep,
+    after_seq: int = Query(default=0, ge=0, le=2**63 - 1),
+    last_event_id: str | None = Header(default=None, alias="Last-Event-ID"),
 ) -> EventSourceResponse:
     run = (await db.execute(select(Run).where(Run.id == run_id))).scalar_one_or_none()
     if run is None:
@@ -415,9 +417,19 @@ async def stream_run_events(
     session_factory = fastapi_req.app.state.session_factory
 
     async def _event_gen() -> AsyncIterator[dict[str, str]]:
-        last_seq = 0
+        # A fresh EventSource uses the URL cursor. Native retries can advance it.
+        last_seq = after_seq
+        if last_event_id and last_event_id.isascii() and last_event_id.isdecimal() and len(last_event_id) <= 19:
+            cursor = int(last_event_id)
+            if cursor <= 2**63 - 1:
+                last_seq = max(last_seq, cursor)
         for _ in range(120):
             async with session_factory() as s:
+                # READ COMMITTED: check status before events so a concurrent completion
+                # cannot end this stream without delivering the final event.
+                cur_status = (
+                    await s.execute(select(Run.status).where(Run.id == run_id))
+                ).scalar_one_or_none()
                 new_events = (
                     await s.execute(
                         select(RunEvent)
@@ -425,9 +437,6 @@ async def stream_run_events(
                         .order_by(RunEvent.seq.asc())
                     )
                 ).scalars().all()
-                cur_status = (
-                    await s.execute(select(Run.status).where(Run.id == run_id))
-                ).scalar_one_or_none()
 
             for evt in new_events:
                 last_seq = evt.seq

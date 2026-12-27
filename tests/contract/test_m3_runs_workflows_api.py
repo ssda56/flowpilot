@@ -263,6 +263,18 @@ async def test_interrupt_resume_dedup_sse_active_slot_cancel_and_threads_t27_t32
             assert "text/event-stream" in sse_resp.headers.get("content-type", "")
             assert "run.queued" in sse_resp.text
             assert "run.interrupt" in sse_resp.text
+            pause_seq = paused["events"][-1]["seq"]
+            for params, headers in [
+                ({"after_seq": pause_seq}, {}),
+                ({"after_seq": 0}, {"Last-Event-ID": str(pause_seq)}),
+            ]:
+                tail = await e01.get(f"/api/runs/{run_id}/events", params=params, headers=headers)
+                assert tail.status_code == 200
+                assert "run.interrupt" not in tail.text
+                assert "run.resumed" in tail.text
+                assert "run.completed" in tail.text
+            invalid = await e01.get(f"/api/runs/{run_id}/events?after_seq=-1")
+            assert invalid.status_code == 422
             assert "run.completed" in sse_resp.text
 
             # 7. Unsupported route returns polite refusal with zero action cards

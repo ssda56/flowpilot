@@ -3,6 +3,8 @@ from __future__ import annotations
 import asyncio
 import json
 from datetime import UTC, datetime
+from types import SimpleNamespace
+from unittest.mock import AsyncMock, Mock
 
 import pytest
 from pydantic import BaseModel, ValidationError
@@ -27,6 +29,7 @@ from backend.app.integrations.oa_tools import (
     ToolRuntimeContext,
     build_readonly_oa_tools,
 )
+from backend.app.workflows import oa_graph
 
 
 class _DummyOut(BaseModel):
@@ -170,7 +173,10 @@ async def test_tracing_sanitizer_bounded_queue_and_degraded_flag_t44() -> None:
         {
             "password": "secret-pw",
             "csrf_token": "tok-123",
-            "nested": {"api_key": "sk-live-999", "uri": "mysql+aiomysql://root:pass%261@1.2.3.4:3306/flowpilot"},
+            "nested": {
+                "api_key": "sk-live-999",
+                "uri": "mysql+aiomysql://root:pass%261@1.2.3.4:3306/flowpilot",
+            },
             "safe": "hello",
         }
     )
@@ -199,3 +205,39 @@ async def test_tracing_sanitizer_bounded_queue_and_degraded_flag_t44() -> None:
         assert failing.health_status() == "degraded"
     finally:
         await failing.stop()
+
+
+@pytest.mark.parametrize(
+    ("question", "expected_year"),
+    [("查询我的年假余额", 2028), ("查询我 2027 年的年假余额", 2027)],
+)
+async def test_lookup_balance_year_uses_shanghai_clock_or_explicit_year(
+    monkeypatch: pytest.MonkeyPatch, question: str, expected_year: int
+) -> None:
+    balance = AsyncMock(
+        return_value={
+            "found": True,
+            "total_days": 10,
+            "used_days": 2,
+            "pending_days": 1,
+            "remaining_days": 7,
+        }
+    )
+    tools = [
+        SimpleNamespace(name="get_leave_balance", ainvoke=balance),
+        SimpleNamespace(name="get_request_status", ainvoke=AsyncMock(return_value={})),
+        SimpleNamespace(name="search_policy", ainvoke=AsyncMock(return_value={})),
+    ]
+    monkeypatch.setattr(oa_graph, "build_readonly_oa_tools", lambda _ctx: tools)
+    deps = oa_graph.WorkflowDeps(
+        session_factory=Mock(),
+        model_gateway=ModelGateway(provider="mock"),
+        mcp_gateway=None,
+        retriever=None,
+        budget=ExecutionBudget(),
+        clock=FrozenClock(datetime(2027, 12, 31, 16, 30, tzinfo=UTC)),
+    )
+    graph = oa_graph.build_oa_workflow(deps, checkpointer=None)
+    result = await graph.ainvoke({"input_text": question, "user_id": "E02"})
+    balance.assert_awaited_once_with({"year": expected_year})
+    assert f"{expected_year}年假余额" in result["summary"]

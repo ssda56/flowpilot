@@ -160,7 +160,7 @@ async def test_hybrid_rag_publish_rollback_visibility_reflection_and_degradation
                 h_resp = await client.get("/api/health")
             assert h_resp.status_code == 200
             h_body = h_resp.json()
-            assert h_body["status"] == "ok"
+            assert h_body["status"] == "ok", h_body["components"]
             assert h_body["components"]["bm25"] == "ok"
             assert h_body["components"]["travel_mcp"] == "ok"
         finally:

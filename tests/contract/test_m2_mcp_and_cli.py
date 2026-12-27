@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import ast
 import json
+import os
 import subprocess
 import sys
 from datetime import UTC, datetime, timedelta
@@ -84,7 +85,8 @@ def test_independent_travel_cli_has_zero_oa_db_dependency_and_works_t20() -> Non
         ],
         cwd=str(REPO_ROOT),
         capture_output=True,
-        text=True,
+        env={**os.environ, "PYTHONIOENCODING": "utf-8"},
+        encoding="utf-8",
         check=True,
         timeout=20,
     )

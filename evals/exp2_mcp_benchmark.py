@@ -12,10 +12,12 @@ from __future__ import annotations
 
 import asyncio
 import json
+import os
 import statistics
 import subprocess
 import sys
 import time
+import uuid
 from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
@@ -51,6 +53,7 @@ async def run_experiment() -> dict[str, Any]:
         direct_ms.append((time.perf_counter() - t0) * 1000.0)
 
     # 2. Backend MCP Gateway stdio cold connect + warm calls + Redis cached calls
+    scope = uuid.uuid4().hex
     cache = TravelCacheService(redis_url=settings.redis_url, env="eval", version="exp2")
     gw = TravelMCPGateway(mode="replay", cache=cache)
     mcp_warm_ms: list[float] = []
@@ -70,7 +73,7 @@ async def run_experiment() -> dict[str, Any]:
                     "destination_id": "SH_LUJIAZUI_HQ",
                     "mode": "transit",
                 },
-                user_task_scope=f"exp2-uncached-{idx}",
+                user_task_scope=f"{scope}-uncached-{idx}",
             )
             assert r.status == "SUCCESS" and r.cache_hit is False
             mcp_warm_ms.append((time.perf_counter() - t1) * 1000.0)
@@ -85,7 +88,7 @@ async def run_experiment() -> dict[str, Any]:
                     "destination_id": "SH_LUJIAZUI_HQ",
                     "mode": "transit",
                 },
-                user_task_scope="exp2-uncached-0",
+                user_task_scope=f"{scope}-uncached-0",
             )
             assert r.status == "SUCCESS" and r.cache_hit is True
             mcp_cached_ms.append((time.perf_counter() - t2) * 1000.0)
@@ -97,7 +100,7 @@ async def run_experiment() -> dict[str, Any]:
         rec = await gw.call_tool(
             "search_places",
             {"city": "北京", "keyword": "北京南"},
-            user_task_scope="exp2-fault",
+            user_task_scope=f"{scope}-fault",
         )
         reconnect_ms = (time.perf_counter() - t3) * 1000.0
         fault_recovered = rec.status == "SUCCESS" and gw.generation > gen_before
@@ -122,7 +125,8 @@ async def run_experiment() -> dict[str, Any]:
         ],
         cwd=str(REPO_ROOT),
         capture_output=True,
-        text=True,
+        env={**os.environ, "PYTHONIOENCODING": "utf-8"},
+        encoding="utf-8",
         check=True,
         timeout=20,
     )
@@ -186,6 +190,9 @@ def _render_markdown(report: dict[str, Any]) -> str:
             f"- 运行模式：`{report['mode']}`（离线可复现回放）",
             "",
             "## 1. 延迟与协议开销对比",
+        "",
+        "直调、热调用和缓存命中各测 10 次，取中位数。冷启动、CLI 与重连各测一次。",
+        "每轮使用独立的缓存作用域。计时包括本机进程调度，不包含外部地图服务延迟。",
             "",
             "| 场景 | 延迟 (ms) | 说明 |",
             "|---|---:|---|",

@@ -88,6 +88,7 @@ async def run_ablation() -> dict[str, Any]:
             group_summaries: list[dict[str, Any]] = []
 
             for group_name, mode, enable_reflection in ABLATION_GROUPS:
+                details = []
                 recall_sum = 0.0
                 expected_cases = 0
                 full_hit_cases = 0
@@ -114,6 +115,12 @@ async def run_ablation() -> dict[str, Any]:
                         expected = set(case["expected_clauses"])
                         forbidden = set(case["forbidden_clauses"])
 
+                        details.append({
+                            "id": case["id"],
+                            "missing": sorted(expected - recalled),
+                            "forbidden_hits": sorted(recalled & forbidden),
+                            "reflected": res.reflection_triggered,
+                        })
                         if recalled.intersection(forbidden):
                             violations += 1
 
@@ -130,6 +137,8 @@ async def run_ablation() -> dict[str, Any]:
                 group_summaries.append(
                     {
                         "group": group_name,
+                        "positive_cases": expected_cases,
+                        "details": details,
                         "mode": mode,
                         "reflection": enable_reflection,
                         "total_cases": len(cases),
@@ -170,6 +179,21 @@ def _render_markdown(report: dict[str, Any]) -> str:
             f"| {g['group']} | {g['recall_at_3']:.2%} | {g['full_hit_rate']:.2%} | "
             f"{g['policy_violation_count']} | {g['reflection_triggers']} | {g['avg_latency_ms']} |"
         )
+    lines += [
+        "",
+        "## 漏召回与权限检查",
+        "",
+        f"Recall@3 对 {report['groups'][0]['positive_cases']} 条含目标条款的正例逐条计算后取平均。",
+        "完整命中率包含负例，负例以未返回禁用条款为通过。违规数只统计标注集合中的禁用条款。",
+        "",
+    ]
+    for group in report["groups"]:
+        for case in group["details"]:
+            if case["missing"] or case["forbidden_hits"]:
+                lines.append(
+                    f"- {group['group']} · {case['id']} · 缺失 {case['missing']} · "
+                    f"禁用命中 {case['forbidden_hits']} · 补搜 {case['reflected']}"
+                )
     lines.append("")
     return "\n".join(lines)
 

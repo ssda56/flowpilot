@@ -1,10 +1,195 @@
 {
-  "generated_at": "2026-12-26T12:21:49.780747+00:00",
+  "generated_at": "2026-12-27T01:53:57.032055+00:00",
   "embedding_model": "BAAI/bge-small-zh-v1.5",
   "total_cases": 30,
   "groups": [
     {
       "group": "BM25",
+      "positive_cases": 27,
+      "details": [
+        {
+          "id": "R01",
+          "missing": [],
+          "forbidden_hits": [],
+          "reflected": false
+        },
+        {
+          "id": "R02",
+          "missing": [],
+          "forbidden_hits": [],
+          "reflected": false
+        },
+        {
+          "id": "R03",
+          "missing": [],
+          "forbidden_hits": [],
+          "reflected": false
+        },
+        {
+          "id": "R04",
+          "missing": [],
+          "forbidden_hits": [],
+          "reflected": false
+        },
+        {
+          "id": "R05",
+          "missing": [],
+          "forbidden_hits": [],
+          "reflected": false
+        },
+        {
+          "id": "R06",
+          "missing": [],
+          "forbidden_hits": [],
+          "reflected": false
+        },
+        {
+          "id": "R07",
+          "missing": [],
+          "forbidden_hits": [],
+          "reflected": false
+        },
+        {
+          "id": "R08",
+          "missing": [],
+          "forbidden_hits": [],
+          "reflected": false
+        },
+        {
+          "id": "R09",
+          "missing": [],
+          "forbidden_hits": [],
+          "reflected": false
+        },
+        {
+          "id": "R10",
+          "missing": [],
+          "forbidden_hits": [],
+          "reflected": false
+        },
+        {
+          "id": "R11",
+          "missing": [],
+          "forbidden_hits": [],
+          "reflected": false
+        },
+        {
+          "id": "R12",
+          "missing": [],
+          "forbidden_hits": [],
+          "reflected": false
+        },
+        {
+          "id": "R13",
+          "missing": [],
+          "forbidden_hits": [],
+          "reflected": false
+        },
+        {
+          "id": "R14",
+          "missing": [],
+          "forbidden_hits": [],
+          "reflected": false
+        },
+        {
+          "id": "R15",
+          "missing": [],
+          "forbidden_hits": [],
+          "reflected": false
+        },
+        {
+          "id": "R16",
+          "missing": [],
+          "forbidden_hits": [],
+          "reflected": false
+        },
+        {
+          "id": "R17",
+          "missing": [],
+          "forbidden_hits": [],
+          "reflected": false
+        },
+        {
+          "id": "R18",
+          "missing": [],
+          "forbidden_hits": [],
+          "reflected": false
+        },
+        {
+          "id": "R19",
+          "missing": [],
+          "forbidden_hits": [],
+          "reflected": false
+        },
+        {
+          "id": "R20",
+          "missing": [
+            "CL-TRIP-01"
+          ],
+          "forbidden_hits": [],
+          "reflected": false
+        },
+        {
+          "id": "R21",
+          "missing": [],
+          "forbidden_hits": [],
+          "reflected": false
+        },
+        {
+          "id": "R22",
+          "missing": [],
+          "forbidden_hits": [],
+          "reflected": false
+        },
+        {
+          "id": "R23",
+          "missing": [],
+          "forbidden_hits": [],
+          "reflected": false
+        },
+        {
+          "id": "R24",
+          "missing": [],
+          "forbidden_hits": [],
+          "reflected": false
+        },
+        {
+          "id": "R25",
+          "missing": [],
+          "forbidden_hits": [],
+          "reflected": false
+        },
+        {
+          "id": "R26",
+          "missing": [],
+          "forbidden_hits": [],
+          "reflected": false
+        },
+        {
+          "id": "R27",
+          "missing": [],
+          "forbidden_hits": [],
+          "reflected": false
+        },
+        {
+          "id": "R28",
+          "missing": [],
+          "forbidden_hits": [],
+          "reflected": false
+        },
+        {
+          "id": "R29",
+          "missing": [],
+          "forbidden_hits": [],
+          "reflected": false
+        },
+        {
+          "id": "R30",
+          "missing": [],
+          "forbidden_hits": [],
+          "reflected": false
+        }
+      ],
       "mode": "bm25_only",
       "reflection": false,
       "total_cases": 30,
@@ -12,10 +197,193 @@
       "full_hit_rate": 0.9667,
       "policy_violation_count": 0,
       "reflection_triggers": 0,
-      "avg_latency_ms": 61.1
+      "avg_latency_ms": 61.18
     },
     {
       "group": "Qdrant",
+      "positive_cases": 27,
+      "details": [
+        {
+          "id": "R01",
+          "missing": [],
+          "forbidden_hits": [],
+          "reflected": false
+        },
+        {
+          "id": "R02",
+          "missing": [],
+          "forbidden_hits": [],
+          "reflected": false
+        },
+        {
+          "id": "R03",
+          "missing": [],
+          "forbidden_hits": [],
+          "reflected": false
+        },
+        {
+          "id": "R04",
+          "missing": [],
+          "forbidden_hits": [],
+          "reflected": false
+        },
+        {
+          "id": "R05",
+          "missing": [],
+          "forbidden_hits": [],
+          "reflected": false
+        },
+        {
+          "id": "R06",
+          "missing": [],
+          "forbidden_hits": [],
+          "reflected": false
+        },
+        {
+          "id": "R07",
+          "missing": [],
+          "forbidden_hits": [],
+          "reflected": false
+        },
+        {
+          "id": "R08",
+          "missing": [],
+          "forbidden_hits": [],
+          "reflected": false
+        },
+        {
+          "id": "R09",
+          "missing": [],
+          "forbidden_hits": [],
+          "reflected": false
+        },
+        {
+          "id": "R10",
+          "missing": [],
+          "forbidden_hits": [],
+          "reflected": false
+        },
+        {
+          "id": "R11",
+          "missing": [],
+          "forbidden_hits": [],
+          "reflected": false
+        },
+        {
+          "id": "R12",
+          "missing": [],
+          "forbidden_hits": [],
+          "reflected": false
+        },
+        {
+          "id": "R13",
+          "missing": [],
+          "forbidden_hits": [],
+          "reflected": false
+        },
+        {
+          "id": "R14",
+          "missing": [],
+          "forbidden_hits": [],
+          "reflected": false
+        },
+        {
+          "id": "R15",
+          "missing": [],
+          "forbidden_hits": [],
+          "reflected": false
+        },
+        {
+          "id": "R16",
+          "missing": [],
+          "forbidden_hits": [],
+          "reflected": false
+        },
+        {
+          "id": "R17",
+          "missing": [],
+          "forbidden_hits": [],
+          "reflected": false
+        },
+        {
+          "id": "R18",
+          "missing": [],
+          "forbidden_hits": [],
+          "reflected": false
+        },
+        {
+          "id": "R19",
+          "missing": [],
+          "forbidden_hits": [],
+          "reflected": false
+        },
+        {
+          "id": "R20",
+          "missing": [],
+          "forbidden_hits": [],
+          "reflected": false
+        },
+        {
+          "id": "R21",
+          "missing": [],
+          "forbidden_hits": [],
+          "reflected": false
+        },
+        {
+          "id": "R22",
+          "missing": [],
+          "forbidden_hits": [],
+          "reflected": false
+        },
+        {
+          "id": "R23",
+          "missing": [],
+          "forbidden_hits": [],
+          "reflected": false
+        },
+        {
+          "id": "R24",
+          "missing": [],
+          "forbidden_hits": [],
+          "reflected": false
+        },
+        {
+          "id": "R25",
+          "missing": [],
+          "forbidden_hits": [],
+          "reflected": false
+        },
+        {
+          "id": "R26",
+          "missing": [],
+          "forbidden_hits": [],
+          "reflected": false
+        },
+        {
+          "id": "R27",
+          "missing": [],
+          "forbidden_hits": [],
+          "reflected": false
+        },
+        {
+          "id": "R28",
+          "missing": [],
+          "forbidden_hits": [],
+          "reflected": false
+        },
+        {
+          "id": "R29",
+          "missing": [],
+          "forbidden_hits": [],
+          "reflected": false
+        },
+        {
+          "id": "R30",
+          "missing": [],
+          "forbidden_hits": [],
+          "reflected": false
+        }
+      ],
       "mode": "qdrant_only",
       "reflection": false,
       "total_cases": 30,
@@ -23,10 +391,195 @@
       "full_hit_rate": 1.0,
       "policy_violation_count": 0,
       "reflection_triggers": 0,
-      "avg_latency_ms": 98.91
+      "avg_latency_ms": 111.62
     },
     {
       "group": "RRF",
+      "positive_cases": 27,
+      "details": [
+        {
+          "id": "R01",
+          "missing": [],
+          "forbidden_hits": [],
+          "reflected": false
+        },
+        {
+          "id": "R02",
+          "missing": [],
+          "forbidden_hits": [],
+          "reflected": false
+        },
+        {
+          "id": "R03",
+          "missing": [],
+          "forbidden_hits": [],
+          "reflected": false
+        },
+        {
+          "id": "R04",
+          "missing": [],
+          "forbidden_hits": [],
+          "reflected": false
+        },
+        {
+          "id": "R05",
+          "missing": [],
+          "forbidden_hits": [],
+          "reflected": false
+        },
+        {
+          "id": "R06",
+          "missing": [],
+          "forbidden_hits": [],
+          "reflected": false
+        },
+        {
+          "id": "R07",
+          "missing": [],
+          "forbidden_hits": [],
+          "reflected": false
+        },
+        {
+          "id": "R08",
+          "missing": [],
+          "forbidden_hits": [],
+          "reflected": false
+        },
+        {
+          "id": "R09",
+          "missing": [],
+          "forbidden_hits": [],
+          "reflected": false
+        },
+        {
+          "id": "R10",
+          "missing": [],
+          "forbidden_hits": [],
+          "reflected": false
+        },
+        {
+          "id": "R11",
+          "missing": [],
+          "forbidden_hits": [],
+          "reflected": false
+        },
+        {
+          "id": "R12",
+          "missing": [],
+          "forbidden_hits": [],
+          "reflected": false
+        },
+        {
+          "id": "R13",
+          "missing": [],
+          "forbidden_hits": [],
+          "reflected": false
+        },
+        {
+          "id": "R14",
+          "missing": [],
+          "forbidden_hits": [],
+          "reflected": false
+        },
+        {
+          "id": "R15",
+          "missing": [],
+          "forbidden_hits": [],
+          "reflected": false
+        },
+        {
+          "id": "R16",
+          "missing": [],
+          "forbidden_hits": [],
+          "reflected": false
+        },
+        {
+          "id": "R17",
+          "missing": [],
+          "forbidden_hits": [],
+          "reflected": false
+        },
+        {
+          "id": "R18",
+          "missing": [],
+          "forbidden_hits": [],
+          "reflected": false
+        },
+        {
+          "id": "R19",
+          "missing": [],
+          "forbidden_hits": [],
+          "reflected": false
+        },
+        {
+          "id": "R20",
+          "missing": [
+            "CL-TRIP-01"
+          ],
+          "forbidden_hits": [],
+          "reflected": false
+        },
+        {
+          "id": "R21",
+          "missing": [],
+          "forbidden_hits": [],
+          "reflected": false
+        },
+        {
+          "id": "R22",
+          "missing": [],
+          "forbidden_hits": [],
+          "reflected": false
+        },
+        {
+          "id": "R23",
+          "missing": [],
+          "forbidden_hits": [],
+          "reflected": false
+        },
+        {
+          "id": "R24",
+          "missing": [],
+          "forbidden_hits": [],
+          "reflected": false
+        },
+        {
+          "id": "R25",
+          "missing": [],
+          "forbidden_hits": [],
+          "reflected": false
+        },
+        {
+          "id": "R26",
+          "missing": [],
+          "forbidden_hits": [],
+          "reflected": false
+        },
+        {
+          "id": "R27",
+          "missing": [],
+          "forbidden_hits": [],
+          "reflected": false
+        },
+        {
+          "id": "R28",
+          "missing": [],
+          "forbidden_hits": [],
+          "reflected": false
+        },
+        {
+          "id": "R29",
+          "missing": [],
+          "forbidden_hits": [],
+          "reflected": false
+        },
+        {
+          "id": "R30",
+          "missing": [],
+          "forbidden_hits": [],
+          "reflected": false
+        }
+      ],
       "mode": "hybrid",
       "reflection": false,
       "total_cases": 30,
@@ -34,10 +587,196 @@
       "full_hit_rate": 0.9667,
       "policy_violation_count": 0,
       "reflection_triggers": 0,
-      "avg_latency_ms": 104.84
+      "avg_latency_ms": 126.73
     },
     {
       "group": "RRF+Reflection",
+      "positive_cases": 27,
+      "details": [
+        {
+          "id": "R01",
+          "missing": [],
+          "forbidden_hits": [],
+          "reflected": false
+        },
+        {
+          "id": "R02",
+          "missing": [],
+          "forbidden_hits": [],
+          "reflected": false
+        },
+        {
+          "id": "R03",
+          "missing": [],
+          "forbidden_hits": [],
+          "reflected": false
+        },
+        {
+          "id": "R04",
+          "missing": [],
+          "forbidden_hits": [],
+          "reflected": false
+        },
+        {
+          "id": "R05",
+          "missing": [],
+          "forbidden_hits": [],
+          "reflected": false
+        },
+        {
+          "id": "R06",
+          "missing": [],
+          "forbidden_hits": [],
+          "reflected": false
+        },
+        {
+          "id": "R07",
+          "missing": [],
+          "forbidden_hits": [],
+          "reflected": false
+        },
+        {
+          "id": "R08",
+          "missing": [],
+          "forbidden_hits": [],
+          "reflected": false
+        },
+        {
+          "id": "R09",
+          "missing": [],
+          "forbidden_hits": [],
+          "reflected": false
+        },
+        {
+          "id": "R10",
+          "missing": [],
+          "forbidden_hits": [],
+          "reflected": false
+        },
+        {
+          "id": "R11",
+          "missing": [],
+          "forbidden_hits": [],
+          "reflected": false
+        },
+        {
+          "id": "R12",
+          "missing": [],
+          "forbidden_hits": [],
+          "reflected": false
+        },
+        {
+          "id": "R13",
+          "missing": [],
+          "forbidden_hits": [],
+          "reflected": false
+        },
+        {
+          "id": "R14",
+          "missing": [],
+          "forbidden_hits": [],
+          "reflected": false
+        },
+        {
+          "id": "R15",
+          "missing": [],
+          "forbidden_hits": [],
+          "reflected": false
+        },
+        {
+          "id": "R16",
+          "missing": [],
+          "forbidden_hits": [],
+          "reflected": true
+        },
+        {
+          "id": "R17",
+          "missing": [],
+          "forbidden_hits": [],
+          "reflected": false
+        },
+        {
+          "id": "R18",
+          "missing": [],
+          "forbidden_hits": [],
+          "reflected": false
+        },
+        {
+          "id": "R19",
+          "missing": [],
+          "forbidden_hits": [],
+          "reflected": false
+        },
+        {
+          "id": "R20",
+          "missing": [
+            "CL-TRIP-02",
+            "CL-TRIP-03"
+          ],
+          "forbidden_hits": [],
+          "reflected": true
+        },
+        {
+          "id": "R21",
+          "missing": [],
+          "forbidden_hits": [],
+          "reflected": false
+        },
+        {
+          "id": "R22",
+          "missing": [],
+          "forbidden_hits": [],
+          "reflected": false
+        },
+        {
+          "id": "R23",
+          "missing": [],
+          "forbidden_hits": [],
+          "reflected": false
+        },
+        {
+          "id": "R24",
+          "missing": [],
+          "forbidden_hits": [],
+          "reflected": false
+        },
+        {
+          "id": "R25",
+          "missing": [],
+          "forbidden_hits": [],
+          "reflected": false
+        },
+        {
+          "id": "R26",
+          "missing": [],
+          "forbidden_hits": [],
+          "reflected": false
+        },
+        {
+          "id": "R27",
+          "missing": [],
+          "forbidden_hits": [],
+          "reflected": false
+        },
+        {
+          "id": "R28",
+          "missing": [],
+          "forbidden_hits": [],
+          "reflected": true
+        },
+        {
+          "id": "R29",
+          "missing": [],
+          "forbidden_hits": [],
+          "reflected": false
+        },
+        {
+          "id": "R30",
+          "missing": [],
+          "forbidden_hits": [],
+          "reflected": false
+        }
+      ],
       "mode": "hybrid",
       "reflection": true,
       "total_cases": 30,
@@ -45,7 +784,7 @@
       "full_hit_rate": 0.9667,
       "policy_violation_count": 0,
       "reflection_triggers": 3,
-      "avg_latency_ms": 110.82
+      "avg_latency_ms": 137.55
     }
   ]
 }
