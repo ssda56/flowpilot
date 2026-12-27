@@ -191,6 +191,8 @@ export function PendingActionCard({ action, summary, onResolved }: PendingAction
         </Typography.Paragraph>
       )}
 
+      <details open={isPending} className="fp-action-details">
+        <summary>{isPending ? '核对操作信息' : '查看操作信息'}</summary>
       <Descriptions size="small" column={{xs:1,sm:2}} bordered style={{ marginBottom: 12 }}>
         {snapEntries.map(([key, value]) => (
           <Descriptions.Item key={key} label={FIELD_LABELS[key] ?? key}>
@@ -203,6 +205,7 @@ export function PendingActionCard({ action, summary, onResolved }: PendingAction
           </Descriptions.Item>
         )}
       </Descriptions>
+      </details>
 
       {errorText && (
         <Alert

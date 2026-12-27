@@ -50,6 +50,7 @@ export async function apiFetch<T>(
   init: RequestInit & { idempotencyKey?: string } = {},
 ): Promise<T> {
   const { idempotencyKey, ...rest } = init;
+  const sessionToken = csrfToken;
   const headers = new Headers(rest.headers);
   const method = (rest.method ?? 'GET').toUpperCase();
 
@@ -65,28 +66,36 @@ export async function apiFetch<T>(
     }
   }
 
-  const resp = await fetch(`/api${path}`, {
-    ...rest,
-    credentials: 'include',
-    headers,
-  });
-
-  if (!resp.ok) {
-    let detail = `HTTP ${resp.status}`;
-    try {
-      const data = (await resp.json()) as { detail?: unknown };
-      if (typeof data.detail === 'string') {
-        detail = data.detail;
-      } else if (data.detail !== undefined) {
-        detail = JSON.stringify(data.detail);
-      }
-    } catch {
-      const txt = await resp.text().catch(() => '');
-      if (txt) detail = txt;
+  const controller = new AbortController();
+  const timeout = window.setTimeout(() => controller.abort(), method === 'GET' ? 20000 : 65000);
+  try {
+    const resp = await fetch(`/api${path}`, {
+      ...rest,
+      credentials: 'include',
+      headers,
+      signal: rest.signal ?? controller.signal,
+    });
+    if (resp.status === 401 && sessionToken && csrfToken === sessionToken && path !== '/session') {
+      setCsrfToken('');
+      window.dispatchEvent(new Event('flowpilot:session-expired'));
     }
-    throw new ApiError(resp.status, detail);
+    if (!resp.ok) {
+      const body = await resp.json().catch(() => null);
+      const detail = body?.detail;
+      throw new ApiError(resp.status, typeof detail === 'string' ? detail :
+        detail ? JSON.stringify(detail) : `请求未完成（HTTP ${resp.status}）`);
+    }
+    if (resp.status === 204) return undefined as T;
+    return await resp.json() as T;
+  } catch (error) {
+    if (error instanceof ApiError || rest.signal?.aborted) throw error;
+    const reason = controller.signal.aborted ? '请求超时' :
+      error instanceof SyntaxError ? '服务返回的数据格式异常' : '网络连接失败';
+    const hint = method === 'GET' ? '请稍后重试' : '请先检查操作结果，避免重复提交';
+    throw new ApiError(0, reason + '，' + hint);
+  } finally {
+    window.clearTimeout(timeout);
   }
-  return (await resp.json()) as T;
 }
 
 // --- Health & Auth ---
@@ -137,7 +146,7 @@ export async function logoutSession(): Promise<void> {
 
 // --- Leave Balance & Requests ---
 
-export function fetchLeaveBalance(year = 2027): Promise<LeaveBalance> {
+export function fetchLeaveBalance(year: number): Promise<LeaveBalance> {
   return apiFetch<LeaveBalance>(`/me/leave-balance?year=${year}`);
 }
 

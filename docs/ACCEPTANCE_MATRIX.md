@@ -1,5 +1,7 @@
 # FlowPilot v3.1 验收矩阵（T01–T45）
 
+> 功能编号和测试条数是不同统计口径。按模块查看[最新自动化回归结果](../evals/reports/regression.md)。
+>
 > 本文档逐条映射 FlowPilot v3.1 验收项 **T01–T45** 到实际自动化测试文件与测试函数。
 > 所有数据库测试严格隔离于 `flowpilot_test` / `flowpilot_test_checkpoints`，由 `tests/conftest.py::assert_safe_test_db` 强制守护。
 

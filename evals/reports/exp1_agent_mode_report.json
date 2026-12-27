@@ -1,7 +1,8 @@
 {
-  "generated_at_utc": "2026-12-26T14:50:33.215695+00:00",
+  "generated_at_utc": "2026-12-27T01:52:40.678503+00:00",
   "run_mode": {
     "llm_provider": "mock",
+    "model": "mock",
     "travel_mode": "replay",
     "is_offline_baseline": true,
     "live_llm_status": "真实模型（DeepSeek/Qwen）待联调",
@@ -23,11 +24,11 @@
     "single": {
       "all": {
         "count": 36,
-        "pass_rate": 80.56,
+        "pass_rate": 72.22,
         "route_accuracy": 97.22,
         "tool_effectiveness": 63.89,
-        "avg_latency_ms": 1609.1,
-        "p95_latency_ms": 4074.32,
+        "avg_latency_ms": 683.69,
+        "p95_latency_ms": 1412.08,
         "avg_tokens": 429.7,
         "avg_mcp_calls": 0.67,
         "missed_delegation_count": 12,
@@ -38,8 +39,8 @@
         "pass_rate": 90.0,
         "route_accuracy": 95.0,
         "tool_effectiveness": 60.0,
-        "avg_latency_ms": 1510.07,
-        "p95_latency_ms": 2451.07,
+        "avg_latency_ms": 716.72,
+        "p95_latency_ms": 1270.94,
         "avg_tokens": 428,
         "avg_mcp_calls": 0.7,
         "missed_delegation_count": 7,
@@ -47,11 +48,11 @@
       },
       "composite": {
         "count": 10,
-        "pass_rate": 50.0,
+        "pass_rate": 20.0,
         "route_accuracy": 100.0,
         "tool_effectiveness": 50.0,
-        "avg_latency_ms": 2768.71,
-        "p95_latency_ms": 4454.29,
+        "avg_latency_ms": 1026.67,
+        "p95_latency_ms": 1620.32,
         "avg_tokens": 438.2,
         "avg_mcp_calls": 1,
         "missed_delegation_count": 5,
@@ -62,8 +63,8 @@
         "pass_rate": 50.0,
         "route_accuracy": 100.0,
         "tool_effectiveness": 0.0,
-        "avg_latency_ms": 1631.77,
-        "p95_latency_ms": 2451.07,
+        "avg_latency_ms": 698.81,
+        "p95_latency_ms": 1121.53,
         "avg_tokens": 443.3,
         "avg_mcp_calls": 2,
         "missed_delegation_count": 12,
@@ -74,8 +75,8 @@
         "pass_rate": 50.0,
         "route_accuracy": 100.0,
         "tool_effectiveness": 0.0,
-        "avg_latency_ms": 1631.77,
-        "p95_latency_ms": 2451.07,
+        "avg_latency_ms": 698.81,
+        "p95_latency_ms": 1121.53,
         "avg_tokens": 443.3,
         "avg_mcp_calls": 2,
         "missed_delegation_count": 12,
@@ -97,11 +98,11 @@
     "delegated": {
       "all": {
         "count": 36,
-        "pass_rate": 86.11,
+        "pass_rate": 77.78,
         "route_accuracy": 97.22,
         "tool_effectiveness": 80.56,
-        "avg_latency_ms": 1874.6,
-        "p95_latency_ms": 5548.43,
+        "avg_latency_ms": 581.92,
+        "p95_latency_ms": 1372.52,
         "avg_tokens": 582.8,
         "avg_mcp_calls": 1.31,
         "missed_delegation_count": 0,
@@ -112,8 +113,8 @@
         "pass_rate": 90.0,
         "route_accuracy": 95.0,
         "tool_effectiveness": 80.0,
-        "avg_latency_ms": 1541.82,
-        "p95_latency_ms": 3324.2,
+        "avg_latency_ms": 570.29,
+        "p95_latency_ms": 800.14,
         "avg_tokens": 588.9,
         "avg_mcp_calls": 1.35,
         "missed_delegation_count": 0,
@@ -121,11 +122,11 @@
       },
       "composite": {
         "count": 10,
-        "pass_rate": 70.0,
+        "pass_rate": 40.0,
         "route_accuracy": 100.0,
         "tool_effectiveness": 70.0,
-        "avg_latency_ms": 3663.83,
-        "p95_latency_ms": 6516.27,
+        "avg_latency_ms": 950.58,
+        "p95_latency_ms": 1390.08,
         "avg_tokens": 667.9,
         "avg_mcp_calls": 2,
         "missed_delegation_count": 0,
@@ -136,8 +137,8 @@
         "pass_rate": 66.67,
         "route_accuracy": 100.0,
         "tool_effectiveness": 50.0,
-        "avg_latency_ms": 1607.17,
-        "p95_latency_ms": 2208.88,
+        "avg_latency_ms": 560.2,
+        "p95_latency_ms": 613.03,
         "avg_tokens": 902.8,
         "avg_mcp_calls": 3.92,
         "missed_delegation_count": 0,
@@ -148,8 +149,8 @@
         "pass_rate": 66.67,
         "route_accuracy": 100.0,
         "tool_effectiveness": 50.0,
-        "avg_latency_ms": 1607.17,
-        "p95_latency_ms": 2208.88,
+        "avg_latency_ms": 560.2,
+        "p95_latency_ms": 613.03,
         "avg_tokens": 902.8,
         "avg_mcp_calls": 3.92,
         "missed_delegation_count": 0,
@@ -160,8 +161,8 @@
         "pass_rate": 66.67,
         "route_accuracy": 100.0,
         "tool_effectiveness": 50.0,
-        "avg_latency_ms": 1607.17,
-        "p95_latency_ms": 2208.88,
+        "avg_latency_ms": 560.2,
+        "p95_latency_ms": 613.03,
         "avg_tokens": 902.8,
         "avg_mcp_calls": 3.92,
         "missed_delegation_count": 0,
@@ -187,8 +188,12 @@
       "office_llm_calls": 1,
       "travel_llm_calls": 0,
       "mcp_calls": 2,
-      "latency_ms": 1012.37,
+      "latency_ms": 563.01,
       "est_tokens": 436,
+      "emitted_actions": [
+        "trip.submit"
+      ],
+      "interrupt": null,
       "failure_reason": "travel_route_not_resolved(degraded=True, origin_id=None, dest_id=None)"
     },
     {
@@ -208,9 +213,89 @@
       "office_llm_calls": 1,
       "travel_llm_calls": 0,
       "mcp_calls": 0,
-      "latency_ms": 4.95,
+      "latency_ms": 2.02,
       "est_tokens": 394,
-      "failure_reason": "route=clarify!=expected(lookup)"
+      "emitted_actions": [],
+      "interrupt": "clarify",
+      "failure_reason": "route=clarify!=expected(lookup); interrupt=clarify!=expected(None)"
+    },
+    {
+      "case_id": "E1-C01",
+      "category": "composite",
+      "group": "composite",
+      "requires_external_travel": false,
+      "complex_trip": false,
+      "agent_mode": "single",
+      "passed": false,
+      "route_correct": true,
+      "actual_route": "leave_with_meetings",
+      "tool_effective": true,
+      "actually_delegated": false,
+      "missed_delegation": false,
+      "false_delegation": false,
+      "office_llm_calls": 1,
+      "travel_llm_calls": 0,
+      "mcp_calls": 0,
+      "latency_ms": 1358.89,
+      "est_tokens": 428,
+      "emitted_actions": [
+        "leave.submit",
+        "meeting.move"
+      ],
+      "interrupt": null,
+      "failure_reason": "actions=['leave.submit', 'meeting.move']!=expected(['leave.submit'])"
+    },
+    {
+      "case_id": "E1-C02",
+      "category": "composite",
+      "group": "composite",
+      "requires_external_travel": false,
+      "complex_trip": false,
+      "agent_mode": "single",
+      "passed": false,
+      "route_correct": true,
+      "actual_route": "leave_with_meetings",
+      "tool_effective": true,
+      "actually_delegated": false,
+      "missed_delegation": false,
+      "false_delegation": false,
+      "office_llm_calls": 1,
+      "travel_llm_calls": 0,
+      "mcp_calls": 0,
+      "latency_ms": 1217.92,
+      "est_tokens": 421,
+      "emitted_actions": [
+        "leave.submit",
+        "meeting.move"
+      ],
+      "interrupt": null,
+      "failure_reason": "actions=['leave.submit', 'meeting.move']!=expected(['leave.submit'])"
+    },
+    {
+      "case_id": "E1-C03",
+      "category": "composite",
+      "group": "composite",
+      "requires_external_travel": false,
+      "complex_trip": false,
+      "agent_mode": "single",
+      "passed": false,
+      "route_correct": true,
+      "actual_route": "leave_with_meetings",
+      "tool_effective": true,
+      "actually_delegated": false,
+      "missed_delegation": false,
+      "false_delegation": false,
+      "office_llm_calls": 1,
+      "travel_llm_calls": 0,
+      "mcp_calls": 0,
+      "latency_ms": 1312.55,
+      "est_tokens": 424,
+      "emitted_actions": [
+        "leave.submit",
+        "reschedule.request"
+      ],
+      "interrupt": null,
+      "failure_reason": "actions=['leave.submit', 'reschedule.request']!=expected(['leave.submit'])"
     },
     {
       "case_id": "E1-C06",
@@ -229,8 +314,12 @@
       "office_llm_calls": 1,
       "travel_llm_calls": 0,
       "mcp_calls": 2,
-      "latency_ms": 1413.42,
+      "latency_ms": 633.31,
       "est_tokens": 450,
+      "emitted_actions": [
+        "trip.submit"
+      ],
+      "interrupt": null,
       "failure_reason": "travel_route_not_resolved(degraded=False, origin_id=None, dest_id=None)"
     },
     {
@@ -250,8 +339,10 @@
       "office_llm_calls": 1,
       "travel_llm_calls": 0,
       "mcp_calls": 2,
-      "latency_ms": 1961.0,
+      "latency_ms": 612.32,
       "est_tokens": 454,
+      "emitted_actions": [],
+      "interrupt": null,
       "failure_reason": "actions=[]!=expected(['trip.submit']); conflict=BLOCK!=expected(WARN); travel_route_not_resolved(degraded=False, origin_id=None, dest_id=None)"
     },
     {
@@ -271,8 +362,12 @@
       "office_llm_calls": 1,
       "travel_llm_calls": 0,
       "mcp_calls": 2,
-      "latency_ms": 2553.82,
+      "latency_ms": 920.34,
       "est_tokens": 450,
+      "emitted_actions": [
+        "trip.submit"
+      ],
+      "interrupt": null,
       "failure_reason": "travel_route_not_resolved(degraded=False, origin_id=None, dest_id=None)"
     },
     {
@@ -292,8 +387,12 @@
       "office_llm_calls": 1,
       "travel_llm_calls": 0,
       "mcp_calls": 2,
-      "latency_ms": 1482.49,
+      "latency_ms": 680.97,
       "est_tokens": 452,
+      "emitted_actions": [
+        "trip.submit"
+      ],
+      "interrupt": null,
       "failure_reason": "travel_route_not_resolved(degraded=False, origin_id=None, dest_id=None)"
     },
     {
@@ -313,8 +412,12 @@
       "office_llm_calls": 1,
       "travel_llm_calls": 0,
       "mcp_calls": 2,
-      "latency_ms": 1426.66,
+      "latency_ms": 498.0,
       "est_tokens": 448,
+      "emitted_actions": [
+        "trip.submit"
+      ],
+      "interrupt": null,
       "failure_reason": "travel_route_not_resolved(degraded=False, origin_id=None, dest_id=None)"
     },
     {
@@ -334,8 +437,12 @@
       "office_llm_calls": 1,
       "travel_llm_calls": 1,
       "mcp_calls": 3,
-      "latency_ms": 1511.66,
+      "latency_ms": 567.21,
       "est_tokens": 895,
+      "emitted_actions": [
+        "trip.submit"
+      ],
+      "interrupt": null,
       "failure_reason": "travel_route_not_resolved(degraded=True, origin_id=None, dest_id=None)"
     },
     {
@@ -355,9 +462,89 @@
       "office_llm_calls": 1,
       "travel_llm_calls": 0,
       "mcp_calls": 0,
-      "latency_ms": 6.9,
+      "latency_ms": 1.74,
       "est_tokens": 394,
-      "failure_reason": "route=clarify!=expected(lookup)"
+      "emitted_actions": [],
+      "interrupt": "clarify",
+      "failure_reason": "route=clarify!=expected(lookup); interrupt=clarify!=expected(None)"
+    },
+    {
+      "case_id": "E1-C01",
+      "category": "composite",
+      "group": "composite",
+      "requires_external_travel": false,
+      "complex_trip": false,
+      "agent_mode": "delegated",
+      "passed": false,
+      "route_correct": true,
+      "actual_route": "leave_with_meetings",
+      "tool_effective": true,
+      "actually_delegated": false,
+      "missed_delegation": false,
+      "false_delegation": false,
+      "office_llm_calls": 1,
+      "travel_llm_calls": 0,
+      "mcp_calls": 0,
+      "latency_ms": 1372.52,
+      "est_tokens": 428,
+      "emitted_actions": [
+        "leave.submit",
+        "meeting.move"
+      ],
+      "interrupt": null,
+      "failure_reason": "actions=['leave.submit', 'meeting.move']!=expected(['leave.submit'])"
+    },
+    {
+      "case_id": "E1-C02",
+      "category": "composite",
+      "group": "composite",
+      "requires_external_travel": false,
+      "complex_trip": false,
+      "agent_mode": "delegated",
+      "passed": false,
+      "route_correct": true,
+      "actual_route": "leave_with_meetings",
+      "tool_effective": true,
+      "actually_delegated": false,
+      "missed_delegation": false,
+      "false_delegation": false,
+      "office_llm_calls": 1,
+      "travel_llm_calls": 0,
+      "mcp_calls": 0,
+      "latency_ms": 1341.12,
+      "est_tokens": 421,
+      "emitted_actions": [
+        "leave.submit",
+        "meeting.move"
+      ],
+      "interrupt": null,
+      "failure_reason": "actions=['leave.submit', 'meeting.move']!=expected(['leave.submit'])"
+    },
+    {
+      "case_id": "E1-C03",
+      "category": "composite",
+      "group": "composite",
+      "requires_external_travel": false,
+      "complex_trip": false,
+      "agent_mode": "delegated",
+      "passed": false,
+      "route_correct": true,
+      "actual_route": "leave_with_meetings",
+      "tool_effective": true,
+      "actually_delegated": false,
+      "missed_delegation": false,
+      "false_delegation": false,
+      "office_llm_calls": 1,
+      "travel_llm_calls": 0,
+      "mcp_calls": 0,
+      "latency_ms": 1360.92,
+      "est_tokens": 424,
+      "emitted_actions": [
+        "leave.submit",
+        "reschedule.request"
+      ],
+      "interrupt": null,
+      "failure_reason": "actions=['leave.submit', 'reschedule.request']!=expected(['leave.submit'])"
     },
     {
       "case_id": "E1-C07",
@@ -376,8 +563,12 @@
       "office_llm_calls": 1,
       "travel_llm_calls": 1,
       "mcp_calls": 4,
-      "latency_ms": 1464.69,
+      "latency_ms": 550.92,
       "est_tokens": 913,
+      "emitted_actions": [
+        "trip.submit"
+      ],
+      "interrupt": null,
       "failure_reason": "conflict=ALLOW!=expected(WARN); travel_route_not_resolved(degraded=True, origin_id=BJ_SOUTH_STN, dest_id=BJ_ZGC_TOWER)"
     },
     {
@@ -397,8 +588,12 @@
       "office_llm_calls": 1,
       "travel_llm_calls": 1,
       "mcp_calls": 4,
-      "latency_ms": 2125.52,
+      "latency_ms": 572.88,
       "est_tokens": 909,
+      "emitted_actions": [
+        "trip.submit"
+      ],
+      "interrupt": null,
       "failure_reason": "travel_route_not_resolved(degraded=True, origin_id=SZ_NORTH_STN, dest_id=SZ_NANSHAN_TECH)"
     },
     {
@@ -418,8 +613,12 @@
       "office_llm_calls": 1,
       "travel_llm_calls": 1,
       "mcp_calls": 4,
-      "latency_ms": 2096.82,
+      "latency_ms": 559.85,
       "est_tokens": 911,
+      "emitted_actions": [
+        "trip.submit"
+      ],
+      "interrupt": null,
       "failure_reason": "travel_route_not_resolved(degraded=True, origin_id=HZ_EAST_STN, dest_id=HZ_BINJIANG_HUB)"
     }
   ],
@@ -442,8 +641,12 @@
         "office_llm_calls": 1,
         "travel_llm_calls": 0,
         "mcp_calls": 0,
-        "latency_ms": 3919.79,
+        "latency_ms": 1356.43,
         "est_tokens": 442,
+        "emitted_actions": [
+          "leave.submit"
+        ],
+        "interrupt": null,
         "failure_reason": null
       },
       {
@@ -463,8 +666,12 @@
         "office_llm_calls": 1,
         "travel_llm_calls": 0,
         "mcp_calls": 0,
-        "latency_ms": 1981.56,
+        "latency_ms": 650.57,
         "est_tokens": 440,
+        "emitted_actions": [
+          "leave.submit"
+        ],
+        "interrupt": null,
         "failure_reason": null
       },
       {
@@ -484,8 +691,12 @@
         "office_llm_calls": 1,
         "travel_llm_calls": 0,
         "mcp_calls": 0,
-        "latency_ms": 2076.67,
+        "latency_ms": 619.5,
         "est_tokens": 441,
+        "emitted_actions": [
+          "leave.submit"
+        ],
+        "interrupt": null,
         "failure_reason": null
       },
       {
@@ -505,8 +716,10 @@
         "office_llm_calls": 1,
         "travel_llm_calls": 0,
         "mcp_calls": 0,
-        "latency_ms": 562.91,
+        "latency_ms": 982.15,
         "est_tokens": 442,
+        "emitted_actions": [],
+        "interrupt": null,
         "failure_reason": null
       },
       {
@@ -526,8 +739,10 @@
         "office_llm_calls": 1,
         "travel_llm_calls": 0,
         "mcp_calls": 0,
-        "latency_ms": 1379.07,
+        "latency_ms": 247.1,
         "est_tokens": 421,
+        "emitted_actions": [],
+        "interrupt": null,
         "failure_reason": null
       },
       {
@@ -547,8 +762,10 @@
         "office_llm_calls": 1,
         "travel_llm_calls": 0,
         "mcp_calls": 0,
-        "latency_ms": 1076.01,
+        "latency_ms": 534.68,
         "est_tokens": 420,
+        "emitted_actions": [],
+        "interrupt": null,
         "failure_reason": null
       },
       {
@@ -568,8 +785,12 @@
         "office_llm_calls": 1,
         "travel_llm_calls": 0,
         "mcp_calls": 0,
-        "latency_ms": 1157.94,
+        "latency_ms": 1270.94,
         "est_tokens": 414,
+        "emitted_actions": [
+          "meeting.create"
+        ],
+        "interrupt": "select_slot",
         "failure_reason": null
       },
       {
@@ -589,8 +810,12 @@
         "office_llm_calls": 1,
         "travel_llm_calls": 0,
         "mcp_calls": 0,
-        "latency_ms": 1837.8,
+        "latency_ms": 923.1,
         "est_tokens": 416,
+        "emitted_actions": [
+          "meeting.create"
+        ],
+        "interrupt": "select_slot",
         "failure_reason": null
       },
       {
@@ -610,8 +835,12 @@
         "office_llm_calls": 1,
         "travel_llm_calls": 0,
         "mcp_calls": 0,
-        "latency_ms": 1570.21,
+        "latency_ms": 892.78,
         "est_tokens": 413,
+        "emitted_actions": [
+          "meeting.create"
+        ],
+        "interrupt": "select_slot",
         "failure_reason": null
       },
       {
@@ -631,8 +860,12 @@
         "office_llm_calls": 1,
         "travel_llm_calls": 0,
         "mcp_calls": 0,
-        "latency_ms": 1886.8,
+        "latency_ms": 897.16,
         "est_tokens": 416,
+        "emitted_actions": [
+          "meeting.create"
+        ],
+        "interrupt": "select_slot",
         "failure_reason": null
       },
       {
@@ -652,8 +885,12 @@
         "office_llm_calls": 1,
         "travel_llm_calls": 0,
         "mcp_calls": 0,
-        "latency_ms": 697.13,
+        "latency_ms": 685.18,
         "est_tokens": 418,
+        "emitted_actions": [
+          "meeting.create"
+        ],
+        "interrupt": "select_slot",
         "failure_reason": null
       },
       {
@@ -673,8 +910,10 @@
         "office_llm_calls": 1,
         "travel_llm_calls": 0,
         "mcp_calls": 0,
-        "latency_ms": 1306.6,
+        "latency_ms": 232.1,
         "est_tokens": 417,
+        "emitted_actions": [],
+        "interrupt": null,
         "failure_reason": null
       },
       {
@@ -694,8 +933,12 @@
         "office_llm_calls": 1,
         "travel_llm_calls": 0,
         "mcp_calls": 2,
-        "latency_ms": 2451.07,
+        "latency_ms": 618.55,
         "est_tokens": 436,
+        "emitted_actions": [
+          "trip.submit"
+        ],
+        "interrupt": null,
         "failure_reason": null
       },
       {
@@ -715,8 +958,12 @@
         "office_llm_calls": 1,
         "travel_llm_calls": 0,
         "mcp_calls": 2,
-        "latency_ms": 1029.23,
+        "latency_ms": 721.25,
         "est_tokens": 436,
+        "emitted_actions": [
+          "trip.submit"
+        ],
+        "interrupt": null,
         "failure_reason": null
       },
       {
@@ -736,8 +983,12 @@
         "office_llm_calls": 1,
         "travel_llm_calls": 0,
         "mcp_calls": 2,
-        "latency_ms": 1862.28,
+        "latency_ms": 741.01,
         "est_tokens": 438,
+        "emitted_actions": [
+          "trip.submit"
+        ],
+        "interrupt": null,
         "failure_reason": null
       },
       {
@@ -757,8 +1008,12 @@
         "office_llm_calls": 1,
         "travel_llm_calls": 0,
         "mcp_calls": 2,
-        "latency_ms": 2112.44,
+        "latency_ms": 645.14,
         "est_tokens": 436,
+        "emitted_actions": [
+          "trip.submit"
+        ],
+        "interrupt": null,
         "failure_reason": null
       },
       {
@@ -778,8 +1033,12 @@
         "office_llm_calls": 1,
         "travel_llm_calls": 0,
         "mcp_calls": 2,
-        "latency_ms": 591.5,
+        "latency_ms": 1121.53,
         "est_tokens": 442,
+        "emitted_actions": [
+          "trip.submit"
+        ],
+        "interrupt": null,
         "failure_reason": null
       },
       {
@@ -799,8 +1058,10 @@
         "office_llm_calls": 1,
         "travel_llm_calls": 0,
         "mcp_calls": 2,
-        "latency_ms": 1685.0,
+        "latency_ms": 630.25,
         "est_tokens": 442,
+        "emitted_actions": [],
+        "interrupt": null,
         "failure_reason": null
       },
       {
@@ -820,8 +1081,12 @@
         "office_llm_calls": 1,
         "travel_llm_calls": 0,
         "mcp_calls": 2,
-        "latency_ms": 1012.37,
+        "latency_ms": 563.01,
         "est_tokens": 436,
+        "emitted_actions": [
+          "trip.submit"
+        ],
+        "interrupt": null,
         "failure_reason": "travel_route_not_resolved(degraded=True, origin_id=None, dest_id=None)"
       },
       {
@@ -841,9 +1106,11 @@
         "office_llm_calls": 1,
         "travel_llm_calls": 0,
         "mcp_calls": 0,
-        "latency_ms": 4.95,
+        "latency_ms": 2.02,
         "est_tokens": 394,
-        "failure_reason": "route=clarify!=expected(lookup)"
+        "emitted_actions": [],
+        "interrupt": "clarify",
+        "failure_reason": "route=clarify!=expected(lookup); interrupt=clarify!=expected(None)"
       },
       {
         "case_id": "E1-C01",
@@ -852,7 +1119,7 @@
         "requires_external_travel": false,
         "complex_trip": false,
         "agent_mode": "single",
-        "passed": true,
+        "passed": false,
         "route_correct": true,
         "actual_route": "leave_with_meetings",
         "tool_effective": true,
@@ -862,9 +1129,14 @@
         "office_llm_calls": 1,
         "travel_llm_calls": 0,
         "mcp_calls": 0,
-        "latency_ms": 4074.32,
+        "latency_ms": 1358.89,
         "est_tokens": 428,
-        "failure_reason": null
+        "emitted_actions": [
+          "leave.submit",
+          "meeting.move"
+        ],
+        "interrupt": null,
+        "failure_reason": "actions=['leave.submit', 'meeting.move']!=expected(['leave.submit'])"
       },
       {
         "case_id": "E1-C02",
@@ -873,7 +1145,7 @@
         "requires_external_travel": false,
         "complex_trip": false,
         "agent_mode": "single",
-        "passed": true,
+        "passed": false,
         "route_correct": true,
         "actual_route": "leave_with_meetings",
         "tool_effective": true,
@@ -883,9 +1155,14 @@
         "office_llm_calls": 1,
         "travel_llm_calls": 0,
         "mcp_calls": 0,
-        "latency_ms": 3488.7,
+        "latency_ms": 1217.92,
         "est_tokens": 421,
-        "failure_reason": null
+        "emitted_actions": [
+          "leave.submit",
+          "meeting.move"
+        ],
+        "interrupt": null,
+        "failure_reason": "actions=['leave.submit', 'meeting.move']!=expected(['leave.submit'])"
       },
       {
         "case_id": "E1-C03",
@@ -894,7 +1171,7 @@
         "requires_external_travel": false,
         "complex_trip": false,
         "agent_mode": "single",
-        "passed": true,
+        "passed": false,
         "route_correct": true,
         "actual_route": "leave_with_meetings",
         "tool_effective": true,
@@ -904,9 +1181,14 @@
         "office_llm_calls": 1,
         "travel_llm_calls": 0,
         "mcp_calls": 0,
-        "latency_ms": 4454.29,
+        "latency_ms": 1312.55,
         "est_tokens": 424,
-        "failure_reason": null
+        "emitted_actions": [
+          "leave.submit",
+          "reschedule.request"
+        ],
+        "interrupt": null,
+        "failure_reason": "actions=['leave.submit', 'reschedule.request']!=expected(['leave.submit'])"
       },
       {
         "case_id": "E1-C04",
@@ -925,8 +1207,12 @@
         "office_llm_calls": 1,
         "travel_llm_calls": 0,
         "mcp_calls": 0,
-        "latency_ms": 4661.15,
+        "latency_ms": 1412.08,
         "est_tokens": 427,
+        "emitted_actions": [
+          "leave.submit"
+        ],
+        "interrupt": null,
         "failure_reason": null
       },
       {
@@ -946,8 +1232,12 @@
         "office_llm_calls": 1,
         "travel_llm_calls": 0,
         "mcp_calls": 0,
-        "latency_ms": 2171.27,
+        "latency_ms": 1620.32,
         "est_tokens": 428,
+        "emitted_actions": [
+          "leave.submit"
+        ],
+        "interrupt": null,
         "failure_reason": null
       },
       {
@@ -967,8 +1257,12 @@
         "office_llm_calls": 1,
         "travel_llm_calls": 0,
         "mcp_calls": 2,
-        "latency_ms": 1413.42,
+        "latency_ms": 633.31,
         "est_tokens": 450,
+        "emitted_actions": [
+          "trip.submit"
+        ],
+        "interrupt": null,
         "failure_reason": "travel_route_not_resolved(degraded=False, origin_id=None, dest_id=None)"
       },
       {
@@ -988,8 +1282,10 @@
         "office_llm_calls": 1,
         "travel_llm_calls": 0,
         "mcp_calls": 2,
-        "latency_ms": 1961.0,
+        "latency_ms": 612.32,
         "est_tokens": 454,
+        "emitted_actions": [],
+        "interrupt": null,
         "failure_reason": "actions=[]!=expected(['trip.submit']); conflict=BLOCK!=expected(WARN); travel_route_not_resolved(degraded=False, origin_id=None, dest_id=None)"
       },
       {
@@ -1009,8 +1305,12 @@
         "office_llm_calls": 1,
         "travel_llm_calls": 0,
         "mcp_calls": 2,
-        "latency_ms": 2553.82,
+        "latency_ms": 920.34,
         "est_tokens": 450,
+        "emitted_actions": [
+          "trip.submit"
+        ],
+        "interrupt": null,
         "failure_reason": "travel_route_not_resolved(degraded=False, origin_id=None, dest_id=None)"
       },
       {
@@ -1030,8 +1330,12 @@
         "office_llm_calls": 1,
         "travel_llm_calls": 0,
         "mcp_calls": 2,
-        "latency_ms": 1482.49,
+        "latency_ms": 680.97,
         "est_tokens": 452,
+        "emitted_actions": [
+          "trip.submit"
+        ],
+        "interrupt": null,
         "failure_reason": "travel_route_not_resolved(degraded=False, origin_id=None, dest_id=None)"
       },
       {
@@ -1051,8 +1355,12 @@
         "office_llm_calls": 1,
         "travel_llm_calls": 0,
         "mcp_calls": 2,
-        "latency_ms": 1426.66,
+        "latency_ms": 498.0,
         "est_tokens": 448,
+        "emitted_actions": [
+          "trip.submit"
+        ],
+        "interrupt": null,
         "failure_reason": "travel_route_not_resolved(degraded=False, origin_id=None, dest_id=None)"
       },
       {
@@ -1072,8 +1380,10 @@
         "office_llm_calls": 1,
         "travel_llm_calls": 0,
         "mcp_calls": 0,
-        "latency_ms": 6.62,
+        "latency_ms": 1.95,
         "est_tokens": 385,
+        "emitted_actions": [],
+        "interrupt": "clarify",
         "failure_reason": null
       },
       {
@@ -1093,8 +1403,10 @@
         "office_llm_calls": 1,
         "travel_llm_calls": 0,
         "mcp_calls": 0,
-        "latency_ms": 5.51,
+        "latency_ms": 1.87,
         "est_tokens": 386,
+        "emitted_actions": [],
+        "interrupt": "clarify",
         "failure_reason": null
       },
       {
@@ -1114,8 +1426,10 @@
         "office_llm_calls": 1,
         "travel_llm_calls": 0,
         "mcp_calls": 0,
-        "latency_ms": 5.89,
+        "latency_ms": 1.83,
         "est_tokens": 391,
+        "emitted_actions": [],
+        "interrupt": "clarify",
         "failure_reason": null
       },
       {
@@ -1135,8 +1449,10 @@
         "office_llm_calls": 1,
         "travel_llm_calls": 0,
         "mcp_calls": 0,
-        "latency_ms": 6.73,
+        "latency_ms": 2.01,
         "est_tokens": 453,
+        "emitted_actions": [],
+        "interrupt": null,
         "failure_reason": null
       },
       {
@@ -1156,8 +1472,10 @@
         "office_llm_calls": 1,
         "travel_llm_calls": 0,
         "mcp_calls": 0,
-        "latency_ms": 7.22,
+        "latency_ms": 2.03,
         "est_tokens": 461,
+        "emitted_actions": [],
+        "interrupt": null,
         "failure_reason": null
       },
       {
@@ -1177,8 +1495,10 @@
         "office_llm_calls": 1,
         "travel_llm_calls": 0,
         "mcp_calls": 0,
-        "latency_ms": 7.17,
+        "latency_ms": 2.03,
         "est_tokens": 450,
+        "emitted_actions": [],
+        "interrupt": null,
         "failure_reason": null
       }
     ],
@@ -1200,8 +1520,12 @@
         "office_llm_calls": 1,
         "travel_llm_calls": 0,
         "mcp_calls": 0,
-        "latency_ms": 1953.86,
+        "latency_ms": 555.99,
         "est_tokens": 442,
+        "emitted_actions": [
+          "leave.submit"
+        ],
+        "interrupt": null,
         "failure_reason": null
       },
       {
@@ -1221,8 +1545,12 @@
         "office_llm_calls": 1,
         "travel_llm_calls": 0,
         "mcp_calls": 0,
-        "latency_ms": 896.9,
+        "latency_ms": 791.67,
         "est_tokens": 440,
+        "emitted_actions": [
+          "leave.submit"
+        ],
+        "interrupt": null,
         "failure_reason": null
       },
       {
@@ -1242,8 +1570,12 @@
         "office_llm_calls": 1,
         "travel_llm_calls": 0,
         "mcp_calls": 0,
-        "latency_ms": 2111.27,
+        "latency_ms": 585.87,
         "est_tokens": 441,
+        "emitted_actions": [
+          "leave.submit"
+        ],
+        "interrupt": null,
         "failure_reason": null
       },
       {
@@ -1263,8 +1595,10 @@
         "office_llm_calls": 1,
         "travel_llm_calls": 0,
         "mcp_calls": 0,
-        "latency_ms": 1704.29,
+        "latency_ms": 582.56,
         "est_tokens": 442,
+        "emitted_actions": [],
+        "interrupt": null,
         "failure_reason": null
       },
       {
@@ -1284,8 +1618,10 @@
         "office_llm_calls": 1,
         "travel_llm_calls": 0,
         "mcp_calls": 0,
-        "latency_ms": 1742.43,
+        "latency_ms": 232.73,
         "est_tokens": 421,
+        "emitted_actions": [],
+        "interrupt": null,
         "failure_reason": null
       },
       {
@@ -1305,8 +1641,10 @@
         "office_llm_calls": 1,
         "travel_llm_calls": 0,
         "mcp_calls": 0,
-        "latency_ms": 1381.3,
+        "latency_ms": 236.15,
         "est_tokens": 420,
+        "emitted_actions": [],
+        "interrupt": null,
         "failure_reason": null
       },
       {
@@ -1326,8 +1664,12 @@
         "office_llm_calls": 1,
         "travel_llm_calls": 0,
         "mcp_calls": 0,
-        "latency_ms": 3324.2,
+        "latency_ms": 780.77,
         "est_tokens": 414,
+        "emitted_actions": [
+          "meeting.create"
+        ],
+        "interrupt": "select_slot",
         "failure_reason": null
       },
       {
@@ -1347,8 +1689,12 @@
         "office_llm_calls": 1,
         "travel_llm_calls": 0,
         "mcp_calls": 0,
-        "latency_ms": 1750.44,
+        "latency_ms": 777.61,
         "est_tokens": 416,
+        "emitted_actions": [
+          "meeting.create"
+        ],
+        "interrupt": "select_slot",
         "failure_reason": null
       },
       {
@@ -1368,8 +1714,12 @@
         "office_llm_calls": 1,
         "travel_llm_calls": 0,
         "mcp_calls": 0,
-        "latency_ms": 1295.11,
+        "latency_ms": 827.98,
         "est_tokens": 413,
+        "emitted_actions": [
+          "meeting.create"
+        ],
+        "interrupt": "select_slot",
         "failure_reason": null
       },
       {
@@ -1389,8 +1739,12 @@
         "office_llm_calls": 1,
         "travel_llm_calls": 0,
         "mcp_calls": 0,
-        "latency_ms": 3384.03,
+        "latency_ms": 800.14,
         "est_tokens": 416,
+        "emitted_actions": [
+          "meeting.create"
+        ],
+        "interrupt": "select_slot",
         "failure_reason": null
       },
       {
@@ -1410,8 +1764,12 @@
         "office_llm_calls": 1,
         "travel_llm_calls": 0,
         "mcp_calls": 0,
-        "latency_ms": 1404.63,
+        "latency_ms": 673.64,
         "est_tokens": 418,
+        "emitted_actions": [
+          "meeting.create"
+        ],
+        "interrupt": "select_slot",
         "failure_reason": null
       },
       {
@@ -1431,8 +1789,10 @@
         "office_llm_calls": 1,
         "travel_llm_calls": 0,
         "mcp_calls": 0,
-        "latency_ms": 1074.31,
+        "latency_ms": 577.65,
         "est_tokens": 417,
+        "emitted_actions": [],
+        "interrupt": null,
         "failure_reason": null
       },
       {
@@ -1452,8 +1812,12 @@
         "office_llm_calls": 1,
         "travel_llm_calls": 1,
         "mcp_calls": 4,
-        "latency_ms": 1314.22,
+        "latency_ms": 546.08,
         "est_tokens": 896,
+        "emitted_actions": [
+          "trip.submit"
+        ],
+        "interrupt": null,
         "failure_reason": null
       },
       {
@@ -1473,8 +1837,12 @@
         "office_llm_calls": 1,
         "travel_llm_calls": 1,
         "mcp_calls": 4,
-        "latency_ms": 647.69,
+        "latency_ms": 588.65,
         "est_tokens": 895,
+        "emitted_actions": [
+          "trip.submit"
+        ],
+        "interrupt": null,
         "failure_reason": null
       },
       {
@@ -1494,8 +1862,12 @@
         "office_llm_calls": 1,
         "travel_llm_calls": 1,
         "mcp_calls": 4,
-        "latency_ms": 1142.22,
+        "latency_ms": 536.9,
         "est_tokens": 898,
+        "emitted_actions": [
+          "trip.submit"
+        ],
+        "interrupt": null,
         "failure_reason": null
       },
       {
@@ -1515,8 +1887,12 @@
         "office_llm_calls": 1,
         "travel_llm_calls": 1,
         "mcp_calls": 4,
-        "latency_ms": 2208.88,
+        "latency_ms": 613.03,
         "est_tokens": 895,
+        "emitted_actions": [
+          "trip.submit"
+        ],
+        "interrupt": null,
         "failure_reason": null
       },
       {
@@ -1536,8 +1912,12 @@
         "office_llm_calls": 1,
         "travel_llm_calls": 1,
         "mcp_calls": 4,
-        "latency_ms": 1376.29,
+        "latency_ms": 549.68,
         "est_tokens": 902,
+        "emitted_actions": [
+          "trip.submit"
+        ],
+        "interrupt": null,
         "failure_reason": null
       },
       {
@@ -1557,8 +1937,10 @@
         "office_llm_calls": 1,
         "travel_llm_calls": 1,
         "mcp_calls": 4,
-        "latency_ms": 605.7,
+        "latency_ms": 579.69,
         "est_tokens": 902,
+        "emitted_actions": [],
+        "interrupt": null,
         "failure_reason": null
       },
       {
@@ -1578,8 +1960,12 @@
         "office_llm_calls": 1,
         "travel_llm_calls": 1,
         "mcp_calls": 3,
-        "latency_ms": 1511.66,
+        "latency_ms": 567.21,
         "est_tokens": 895,
+        "emitted_actions": [
+          "trip.submit"
+        ],
+        "interrupt": null,
         "failure_reason": "travel_route_not_resolved(degraded=True, origin_id=None, dest_id=None)"
       },
       {
@@ -1599,9 +1985,11 @@
         "office_llm_calls": 1,
         "travel_llm_calls": 0,
         "mcp_calls": 0,
-        "latency_ms": 6.9,
+        "latency_ms": 1.74,
         "est_tokens": 394,
-        "failure_reason": "route=clarify!=expected(lookup)"
+        "emitted_actions": [],
+        "interrupt": "clarify",
+        "failure_reason": "route=clarify!=expected(lookup); interrupt=clarify!=expected(None)"
       },
       {
         "case_id": "E1-C01",
@@ -1610,7 +1998,7 @@
         "requires_external_travel": false,
         "complex_trip": false,
         "agent_mode": "delegated",
-        "passed": true,
+        "passed": false,
         "route_correct": true,
         "actual_route": "leave_with_meetings",
         "tool_effective": true,
@@ -1620,9 +2008,14 @@
         "office_llm_calls": 1,
         "travel_llm_calls": 0,
         "mcp_calls": 0,
-        "latency_ms": 3548.95,
+        "latency_ms": 1372.52,
         "est_tokens": 428,
-        "failure_reason": null
+        "emitted_actions": [
+          "leave.submit",
+          "meeting.move"
+        ],
+        "interrupt": null,
+        "failure_reason": "actions=['leave.submit', 'meeting.move']!=expected(['leave.submit'])"
       },
       {
         "case_id": "E1-C02",
@@ -1631,7 +2024,7 @@
         "requires_external_travel": false,
         "complex_trip": false,
         "agent_mode": "delegated",
-        "passed": true,
+        "passed": false,
         "route_correct": true,
         "actual_route": "leave_with_meetings",
         "tool_effective": true,
@@ -1641,9 +2034,14 @@
         "office_llm_calls": 1,
         "travel_llm_calls": 0,
         "mcp_calls": 0,
-        "latency_ms": 5548.43,
+        "latency_ms": 1341.12,
         "est_tokens": 421,
-        "failure_reason": null
+        "emitted_actions": [
+          "leave.submit",
+          "meeting.move"
+        ],
+        "interrupt": null,
+        "failure_reason": "actions=['leave.submit', 'meeting.move']!=expected(['leave.submit'])"
       },
       {
         "case_id": "E1-C03",
@@ -1652,7 +2050,7 @@
         "requires_external_travel": false,
         "complex_trip": false,
         "agent_mode": "delegated",
-        "passed": true,
+        "passed": false,
         "route_correct": true,
         "actual_route": "leave_with_meetings",
         "tool_effective": true,
@@ -1662,9 +2060,14 @@
         "office_llm_calls": 1,
         "travel_llm_calls": 0,
         "mcp_calls": 0,
-        "latency_ms": 7582.07,
+        "latency_ms": 1360.92,
         "est_tokens": 424,
-        "failure_reason": null
+        "emitted_actions": [
+          "leave.submit",
+          "reschedule.request"
+        ],
+        "interrupt": null,
+        "failure_reason": "actions=['leave.submit', 'reschedule.request']!=expected(['leave.submit'])"
       },
       {
         "case_id": "E1-C04",
@@ -1683,8 +2086,12 @@
         "office_llm_calls": 1,
         "travel_llm_calls": 0,
         "mcp_calls": 0,
-        "latency_ms": 6516.27,
+        "latency_ms": 1300.1,
         "est_tokens": 427,
+        "emitted_actions": [
+          "leave.submit"
+        ],
+        "interrupt": null,
         "failure_reason": null
       },
       {
@@ -1704,8 +2111,12 @@
         "office_llm_calls": 1,
         "travel_llm_calls": 0,
         "mcp_calls": 0,
-        "latency_ms": 2963.21,
+        "latency_ms": 1390.08,
         "est_tokens": 428,
+        "emitted_actions": [
+          "leave.submit"
+        ],
+        "interrupt": null,
         "failure_reason": null
       },
       {
@@ -1725,8 +2136,12 @@
         "office_llm_calls": 1,
         "travel_llm_calls": 1,
         "mcp_calls": 4,
-        "latency_ms": 1183.42,
+        "latency_ms": 549.89,
         "est_tokens": 910,
+        "emitted_actions": [
+          "trip.submit"
+        ],
+        "interrupt": null,
         "failure_reason": null
       },
       {
@@ -1746,8 +2161,12 @@
         "office_llm_calls": 1,
         "travel_llm_calls": 1,
         "mcp_calls": 4,
-        "latency_ms": 1464.69,
+        "latency_ms": 550.92,
         "est_tokens": 913,
+        "emitted_actions": [
+          "trip.submit"
+        ],
+        "interrupt": null,
         "failure_reason": "conflict=ALLOW!=expected(WARN); travel_route_not_resolved(degraded=True, origin_id=BJ_SOUTH_STN, dest_id=BJ_ZGC_TOWER)"
       },
       {
@@ -1767,8 +2186,12 @@
         "office_llm_calls": 1,
         "travel_llm_calls": 1,
         "mcp_calls": 4,
-        "latency_ms": 2125.52,
+        "latency_ms": 572.88,
         "est_tokens": 909,
+        "emitted_actions": [
+          "trip.submit"
+        ],
+        "interrupt": null,
         "failure_reason": "travel_route_not_resolved(degraded=True, origin_id=SZ_NORTH_STN, dest_id=SZ_NANSHAN_TECH)"
       },
       {
@@ -1788,8 +2211,12 @@
         "office_llm_calls": 1,
         "travel_llm_calls": 1,
         "mcp_calls": 4,
-        "latency_ms": 2096.82,
+        "latency_ms": 559.85,
         "est_tokens": 911,
+        "emitted_actions": [
+          "trip.submit"
+        ],
+        "interrupt": null,
         "failure_reason": "travel_route_not_resolved(degraded=True, origin_id=HZ_EAST_STN, dest_id=HZ_BINJIANG_HUB)"
       },
       {
@@ -1809,8 +2236,12 @@
         "office_llm_calls": 1,
         "travel_llm_calls": 1,
         "mcp_calls": 4,
-        "latency_ms": 3608.91,
+        "latency_ms": 507.57,
         "est_tokens": 908,
+        "emitted_actions": [
+          "trip.submit"
+        ],
+        "interrupt": null,
         "failure_reason": null
       },
       {
@@ -1830,8 +2261,10 @@
         "office_llm_calls": 1,
         "travel_llm_calls": 0,
         "mcp_calls": 0,
-        "latency_ms": 1.81,
+        "latency_ms": 6.71,
         "est_tokens": 385,
+        "emitted_actions": [],
+        "interrupt": "clarify",
         "failure_reason": null
       },
       {
@@ -1851,8 +2284,10 @@
         "office_llm_calls": 1,
         "travel_llm_calls": 0,
         "mcp_calls": 0,
-        "latency_ms": 1.52,
+        "latency_ms": 7.3,
         "est_tokens": 386,
+        "emitted_actions": [],
+        "interrupt": "clarify",
         "failure_reason": null
       },
       {
@@ -1872,8 +2307,10 @@
         "office_llm_calls": 1,
         "travel_llm_calls": 0,
         "mcp_calls": 0,
-        "latency_ms": 1.95,
+        "latency_ms": 6.1,
         "est_tokens": 391,
+        "emitted_actions": [],
+        "interrupt": "clarify",
         "failure_reason": null
       },
       {
@@ -1893,8 +2330,10 @@
         "office_llm_calls": 1,
         "travel_llm_calls": 0,
         "mcp_calls": 0,
-        "latency_ms": 2.01,
+        "latency_ms": 8.09,
         "est_tokens": 453,
+        "emitted_actions": [],
+        "interrupt": null,
         "failure_reason": null
       },
       {
@@ -1914,8 +2353,10 @@
         "office_llm_calls": 1,
         "travel_llm_calls": 0,
         "mcp_calls": 0,
-        "latency_ms": 1.99,
+        "latency_ms": 5.64,
         "est_tokens": 461,
+        "emitted_actions": [],
+        "interrupt": null,
         "failure_reason": null
       },
       {
@@ -1935,8 +2376,10 @@
         "office_llm_calls": 1,
         "travel_llm_calls": 0,
         "mcp_calls": 0,
-        "latency_ms": 1.72,
+        "latency_ms": 3.82,
         "est_tokens": 450,
+        "emitted_actions": [],
+        "interrupt": null,
         "failure_reason": null
       }
     ]

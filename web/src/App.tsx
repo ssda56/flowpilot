@@ -2,7 +2,6 @@ import { lazy, Suspense, useCallback, useEffect, useState } from 'react';
 import {
   Badge,
   Button,
-  Descriptions,
   Drawer,
   Dropdown,
   Layout,
@@ -11,7 +10,6 @@ import {
   Space,
   Spin,
   Tag,
-  Typography,
   message,
 } from 'antd';
 import type { MenuProps } from 'antd';
@@ -23,11 +21,11 @@ import {
   LogoutOutlined,
   MessageOutlined,
   NodeIndexOutlined,
-  ReloadOutlined,
   SwapOutlined,
   CloseOutlined,
 } from '@ant-design/icons';
 import {
+  ApiError,
   fetchDemoAccounts,
   fetchHealth,
   fetchMe,
@@ -35,10 +33,12 @@ import {
   logoutSession,
 } from './api/client';
 import { Brand } from './components/Brand';
-import { LoginView } from './components/LoginView';
-import { AssistantPage } from './pages/AssistantPage';
+const HealthDetails = lazy(() => import('./components/HealthDetails'));
+const LoginView = lazy(() => import('./components/LoginView').then(m => ({ default: m.LoginView })));
+import { PageBoundary } from './components/PageBoundary';
 import type { DemoAccountItem, HealthResponse, UserProfile } from './types';
 
+const AssistantPage = lazy(() => import('./pages/AssistantPage').then(m => ({ default: m.AssistantPage })));
 const ApprovalsPage = lazy(() => import('./pages/ApprovalsPage').then(m => ({ default: m.ApprovalsPage })));
 const CalendarPage = lazy(() => import('./pages/CalendarPage').then(m => ({ default: m.CalendarPage })));
 const RequestsPage = lazy(() => import('./pages/RequestsPage').then(m => ({ default: m.RequestsPage })));
@@ -79,7 +79,7 @@ export default function App() {
   const [authChecking, setAuthChecking] = useState(true);
   const [health, setHealth] = useState<HealthResponse | null>(null);
   const [demoAccounts, setDemoAccounts] = useState<DemoAccountItem[]>([]);
-  const [demoEnabled, setDemoEnabled] = useState(false);
+  const [demoEnabled, setDemoEnabled] = useState<boolean | null>(null);
   const [switching, setSwitching] = useState(false);
 
   const loadHealth = useCallback(async () => {
@@ -117,11 +117,29 @@ export default function App() {
       });
   }, [loadHealth, loadSession]);
 
+  useEffect(() => {
+    function expire() {
+      setUser(null);
+      setActiveTab('assistant');
+      setSelectedRunId(null);
+      setCalendarStart(undefined);
+      setRequestId(undefined);
+      setNavOpen(false);
+      sessionStorage.removeItem('fp_last_run_id');
+      message.warning('登录已过期，请重新登录');
+    }
+    window.addEventListener('flowpilot:session-expired', expire);
+    return () => window.removeEventListener('flowpilot:session-expired', expire);
+  }, []);
+
   const handleLogout = async () => {
     try {
       await logoutSession();
-    } catch {
-      // ignore if already expired
+    } catch (error) {
+      if (!(error instanceof ApiError && error.status === 401)) {
+        message.error('退出登录未完成，请检查网络后重试');
+        return;
+      }
     }
     sessionStorage.removeItem('fp_last_run_id');
     setRequestId(undefined);
@@ -150,6 +168,12 @@ export default function App() {
       setNavOpen(false);
       message.success(`已切换至 ${me.display_name}`);
     } catch (err) {
+      sessionStorage.removeItem('fp_last_run_id');
+      setSelectedRunId(null);
+      setRequestId(undefined);
+      setCalendarStart(undefined);
+      setActiveTab('assistant');
+      await loadSession();
       message.error(`切换账号失败: ${String(err)}`);
     } finally {
       setSwitching(false);
@@ -161,7 +185,7 @@ export default function App() {
     setActiveTab('traces');
   };
 
-  if (authChecking) {
+  if (authChecking || demoEnabled === null) {
     return (
       <div className="fp-login-bg">
         <Spin size="large" tip="正在校验会话..." />
@@ -171,18 +195,23 @@ export default function App() {
 
   if (!user) {
     return (
-      <LoginView
-        demoAccounts={demoAccounts}
-        demoEnabled={demoEnabled}
-        health={health}
-        onAuthenticated={async () => {
-          await loadSession();
-          await loadHealth();
-        }}
-      />
+      <PageBoundary>
+        <Suspense fallback={<Spin className="fp-loading" />}>
+          <LoginView
+            demoAccounts={demoAccounts}
+            demoEnabled={demoEnabled}
+            health={health}
+            onAuthenticated={async () => {
+              await loadSession();
+              await loadHealth();
+            }}
+          />
+        </Suspense>
+      </PageBoundary>
     );
   }
 
+  const demo = demoEnabled && demoAccounts.some(account => account.id === user.id);
   const demoSwitchMenu: MenuProps['items'] = demoAccounts.map((acc) => ({
     key: acc.username,
     disabled: acc.id === user.id,
@@ -196,35 +225,6 @@ export default function App() {
     onClick: () => void handleSwitchDemoAccount(acc.username),
   }));
 
-  const healthContent = health ? (
-    <div style={{ width: 300, maxWidth: "80vw" }}>
-      <Space style={{ width: '100%', justifyContent: 'space-between', marginBottom: 8 }}>
-        <Typography.Text strong>运行组件健康探测</Typography.Text>
-        <Button size="small" icon={<ReloadOutlined />} onClick={() => void loadHealth()}>
-          刷新
-        </Button>
-      </Space>
-      <Descriptions size="small" column={1} bordered>
-        {Object.entries(health.components).map(([comp, st]) => (
-          <Descriptions.Item key={comp} label={<span className="fp-mono">{comp}</span>}>
-            <Badge
-              status={
-                st === 'ok'
-                  ? 'success'
-                  : st === 'disabled' || st === 'not_published'
-                    ? 'default'
-                    : 'error'
-              }
-              text={st}
-            />
-          </Descriptions.Item>
-        ))}
-      </Descriptions>
-    </div>
-  ) : (
-    <Typography.Text type="secondary">无法获取健康状态</Typography.Text>
-  );
-
   const renderPage = () => {
     switch (activeTab) {
       case 'assistant':
@@ -233,15 +233,16 @@ export default function App() {
             key={user.id}
             user={user}
             health={health}
+            demo={demo}
             onOpenCalendar={(date) => { setCalendarStart(date); setActiveTab('calendar'); }}
             onOpenRequests={id => { setRequestId(id); setActiveTab('requests'); }}
             onInspectRun={handleOpenTrace}
           />
         );
       case 'requests':
-        return <RequestsPage initialId={requestId} key={user.id} user={user} />;
+        return <RequestsPage demo={demo} initialId={requestId} key={user.id} user={user} />;
       case 'calendar':
-        return <CalendarPage initialDate={calendarStart} key={user.id} user={user} />;
+        return <CalendarPage demo={demo} initialDate={calendarStart} key={user.id} user={user} />;
       case 'approvals':
         return <ApprovalsPage key={user.id} user={user} />;
       case 'traces':
@@ -313,7 +314,9 @@ export default function App() {
           <b>{MENU_ITEMS.find(item => item.key === activeTab)?.label}</b>
           <Popover trigger="click" placement="bottomRight" content={<>
             <p>FlowPilot v3.1 · {tracingLabel}</p>
-            {healthContent}
+            <PageBoundary><Suspense fallback={<Spin />}>
+              <HealthDetails health={health} loadHealth={loadHealth} />
+            </Suspense></PageBoundary>
             {!health && <Button onClick={() => void loadHealth()}>重试</Button>}
           </>}>
             <button className="fp-mode" data-testid="global-mode-badges">
@@ -324,7 +327,9 @@ export default function App() {
           <span className="fp-desk">{new Date().toLocaleDateString('zh-CN', {timeZone: 'Asia/Shanghai', month: 'long', day: 'numeric', weekday: 'long'})}</span>
         </Header>
         <Content key={activeTab} className={`fp-content fp-${activeTab}`}>
-          <Suspense fallback={<Spin className="fp-loading" />}>{renderPage()}</Suspense>
+          <PageBoundary key={user.id}>
+            <Suspense fallback={<Spin className="fp-loading" />}>{renderPage()}</Suspense>
+          </PageBoundary>
         </Content>
       </Layout>
     </Layout>

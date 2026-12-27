@@ -1,13 +1,13 @@
 {
-  "generated_at": "2026-12-26T12:10:22.220374+00:00",
+  "generated_at": "2026-12-27T01:47:37.973531+00:00",
   "mode": "replay",
   "latency_ms": {
     "direct_adapter_p50": 0.0,
-    "mcp_cold_connect": 1695.59,
-    "mcp_stdio_warm_p50": 4.03,
-    "mcp_redis_cached_p50": 0.89,
-    "cli_oneshot_total": 3940.36,
-    "fault_reconnect_total": 1660.68
+    "mcp_cold_connect": 1678.57,
+    "mcp_stdio_warm_p50": 1.59,
+    "mcp_redis_cached_p50": 0.19,
+    "cli_oneshot_total": 3160.54,
+    "fault_reconnect_total": 1490.95
   },
   "checks": {
     "cli_reuse_passed": true,

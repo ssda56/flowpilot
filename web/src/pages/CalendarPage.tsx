@@ -1,3 +1,4 @@
+import { addDaysIso, businessToday, useParticipants, workbenchDates } from '../workbenchDefaults';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import {
   Alert,
@@ -27,7 +28,6 @@ import {
   ApiError,
   createPendingAction,
   fetchCalendarEvents,
-  fetchDirectoryUsers,
   queryCommonSlots,
 } from '../api/client';
 import { WeekView } from '../components/WeekView';
@@ -35,16 +35,9 @@ import { PendingActionCard } from '../components/PendingActionCard';
 import type {
   CalendarEventItem,
   CommonSlot,
-  DirectoryUser,
   PendingActionItem,
   UserProfile,
 } from '../types';
-
-function addDaysIso(isoDate: string, delta: number): string {
-  const [y, m, d] = isoDate.split('-').map(Number);
-  const dt = new Date(Date.UTC(y, m - 1, d + delta));
-  return dt.toISOString().slice(0, 10);
-}
 
 function getWeekDates(weekStartIso: string): string[] {
   return Array.from({ length: 7 }, (_, i) => addDaysIso(weekStartIso, i));
@@ -53,22 +46,25 @@ function getWeekDates(weekStartIso: string): string[] {
 
 
 interface CalendarPageProps {
+  demo: boolean;
   initialDate?: string;
   user: UserProfile;
 }
 
-export function CalendarPage({ user, initialDate }: CalendarPageProps) {
-  const [weekStart, setWeekStart] = useState(initialDate ?? '2027-05-10');
+export function CalendarPage({ user, initialDate, demo }: CalendarPageProps) {
+  const dates = workbenchDates(demo);
+  const [weekStart, setWeekStart] = useState(initialDate ?? dates.calendar);
   const [targetUserId, setTargetUserId] = useState<string>(user.id);
   const [visibility, setVisibility] = useState<string>('title_visible');
   const [events, setEvents] = useState<CalendarEventItem[]>([]);
-  const [directory, setDirectory] = useState<DirectoryUser[]>([]);
+  const { directory, participants: defaultParticipants } = useParticipants(user.id, demo);
   const [loading, setLoading] = useState(false);
 
   // Common slots finder
-  const [slotParticipants, setSlotParticipants] = useState<string[]>([user.id, 'E02']);
-  const [slotStartDate, setSlotStartDate] = useState('2027-05-18');
-  const [slotEndDate, setSlotEndDate] = useState('2027-05-20');
+  const [chosenParticipants, setSlotParticipants] = useState<string[]>();
+  const slotParticipants = chosenParticipants ?? defaultParticipants;
+  const [slotStartDate, setSlotStartDate] = useState(dates.meeting);
+  const [slotEndDate, setSlotEndDate] = useState(dates.meetingEnd);
   const [slotDuration, setSlotDuration] = useState(60);
   const [foundSlots, setFoundSlots] = useState<CommonSlot[]>([]);
   const [findingSlots, setFindingSlots] = useState(false);
@@ -111,13 +107,18 @@ export function CalendarPage({ user, initialDate }: CalendarPageProps) {
     void loadEvents();
   }, [loadEvents]);
 
-  useEffect(() => {
-    fetchDirectoryUsers()
-      .then((res) => setDirectory(res.items))
-      .catch(() => setDirectory([]));
+  const slotQuery = useRef(0);
+  const invalidateSlots = useCallback(() => {
+    slotQuery.current++;
+    setFoundSlots([]);
+    setFindingSlots(false);
   }, []);
 
+  useEffect(invalidateSlots, [invalidateSlots, slotParticipants, slotStartDate, slotEndDate, slotDuration]);
+
   const handleFindSlots = async () => {
+    const query = ++slotQuery.current;
+    setFoundSlots([]);
     setFindingSlots(true);
     try {
       const res = await queryCommonSlots({
@@ -127,14 +128,16 @@ export function CalendarPage({ user, initialDate }: CalendarPageProps) {
         duration_minutes: slotDuration,
         max_results: 3,
       });
+      if (query !== slotQuery.current) return;
       setFoundSlots(res.slots);
       if (res.slots.length === 0) {
         message.warning('该日期范围内未找到满足所有参会人的共同空闲时段');
       }
     } catch (err) {
+      if (query !== slotQuery.current) return;
       message.error(err instanceof ApiError ? err.detail : String(err));
     } finally {
-      setFindingSlots(false);
+      if (query === slotQuery.current) setFindingSlots(false);
     }
   };
 
@@ -266,7 +269,7 @@ export function CalendarPage({ user, initialDate }: CalendarPageProps) {
                 title: '项目周会',
                 start_at: `${weekStart}T10:00:00+08:00`,
                 end_at: `${weekStart}T11:00:00+08:00`,
-                participant_ids: [user.id, 'E02'],
+                participant_ids: defaultParticipants,
                 location: '线上会议室',
               });
               setCreateModalOpen(true);
@@ -384,7 +387,7 @@ export function CalendarPage({ user, initialDate }: CalendarPageProps) {
             <PendingActionCard
               key={act.id}
               action={act}
-              onResolved={() => void loadEvents()}
+              onResolved={() => { invalidateSlots(); void loadEvents(); }}
             />
           ))}
         </Space>
@@ -415,16 +418,13 @@ export function CalendarPage({ user, initialDate }: CalendarPageProps) {
                 label: u.id === user.id ? `${u.id} 本人` : `${u.id} ${u.display_name} (忙闲)`,
               }))}
             />
-            <Button size="small" onClick={() => setWeekStart(new Date().toLocaleDateString('sv-SE', {timeZone:'Asia/Shanghai'}))}>今天</Button>
+            <Button size="small" onClick={() => setWeekStart(businessToday())}>今天</Button>
             <Button size="small" onClick={() => setWeekStart(addDaysIso(weekStart, -7))}>
               上一周
             </Button>
-            <Button size="small" onClick={() => setWeekStart('2027-05-10')}>
-              2027-05-10 周
-            </Button>
-            <Button size="small" onClick={() => setWeekStart('2027-05-18')}>
-              2027-05-18 周
-            </Button>
+            {demo && [dates.leave, dates.meeting].map(day =>
+              <Button key={day} size="small" onClick={() => setWeekStart(day)}>{day} 周</Button>
+            )}
             <Button size="small" onClick={() => setWeekStart(addDaysIso(weekStart, 7))}>
               下一周
             </Button>

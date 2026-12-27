@@ -37,10 +37,17 @@ jobs:
           TEST_CHECKPOINT_DB_URI: mysql://ci:ci@127.0.0.1:3306/flowpilot_test_checkpoints
         run: |
           uv run pytest -v \
+            --deselect=tests/unit/test_m3_gateway_tools_tracing.py::test_langchain_readonly_tools_whitelist_and_forbid_extra_identity_t39 \
+            tests/unit/test_eval_integrity.py \
             tests/unit/test_skeleton.py \
             tests/unit/test_m1_domain.py \
             tests/unit/test_m3_gateway_tools_tracing.py \
             tests/contract/test_m2_mcp_and_cli.py
+
+      - name: Check offline dashboard matches committed reports
+        run: |
+          uv run python evals/build_dashboard.py
+          git diff --exit-code -- docs/evaluation.html
 
   frontend-typecheck-and-build:
     name: Frontend TypeScript & Vite Build

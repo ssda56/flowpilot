@@ -11,6 +11,7 @@ Invariants (AGENTS.md §3.1-§3.2):
 from __future__ import annotations
 
 import asyncio
+import re
 from dataclasses import dataclass
 from datetime import date, datetime
 from decimal import Decimal
@@ -183,8 +184,10 @@ def build_oa_workflow(deps: WorkflowDeps, *, checkpointer: Any) -> Any:
 
     async def lookup_node(state: OAGraphState) -> dict[str, Any]:
         tools = _tools_by_name(state)
+        requested_year = re.search(r"(?<!\d)(20[2-9]\d|2100)\s*年", state["input_text"])
+        year = int(requested_year[1]) if requested_year else deps.clock.today_biz().year
         bal, reqs, pol = await asyncio.gather(
-            tools["get_leave_balance"].ainvoke({"year": 2027}),
+            tools["get_leave_balance"].ainvoke({"year": year}),
             tools["get_request_status"].ainvoke({"limit": 5}),
             tools["search_policy"].ainvoke({"query": state["input_text"]}),
         )
@@ -193,7 +196,7 @@ def build_oa_workflow(deps: WorkflowDeps, *, checkpointer: Any) -> Any:
         parts: list[str] = []
         if bal.get("found"):
             parts.append(
-                f"2027年假余额：总额 {bal['total_days']} 天，已用 {bal['used_days']} 天，"
+                f"{year}年假余额：总额 {bal['total_days']} 天，已用 {bal['used_days']} 天，"
                 f"审批中 {bal['pending_days']} 天，剩余 {bal['remaining_days']} 天。"
             )
         if reqs.get("items"):

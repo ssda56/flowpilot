@@ -3,6 +3,16 @@ import react from '@vitejs/plugin-react';
 
 export default defineConfig({
   plugins: [react()],
+  build: {
+    rollupOptions: {
+      output: {
+        // Keep the common runtime cacheable across workbench updates.
+        manualChunks: {
+          react: ['react', 'react-dom', 'scheduler'],
+        },
+      },
+    },
+  },
   server: {
     port: 5173,
     proxy: {
